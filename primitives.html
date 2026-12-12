@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RetargetMe 工具设计可视化 — 3D CAD · 仿真视频 · 前后力域对比</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --ok-bg: #ecfdf5;
+    --ok-text: #047857;
+    --ok-border: #a7f3d0;
+    --fail-bg: #fef2f2;
+    --fail-text: #b91c1c;
+    --fail-border: #fecaca;
+    --warn-bg: #fffbeb;
+    --warn-text: #b45309;
+    --warn-border: #fde68a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px 0;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .header-top {
+    max-width: 1320px;
+    margin: 0 auto 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+  .subtitle { font-size: 12.5px; color: var(--muted); }
+  .tabs { max-width: 1320px; margin: 0 auto; display: flex; gap: 8px; overflow-x: auto; }
+  .tab-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    padding: 9px 15px;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab-btn:hover { background: #f1f5f9; color: var(--text); }
+  .tab-btn.active { background: var(--bg); color: var(--accent); border-color: var(--border); position: relative; top: 1px; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid transparent; }
+  .pill-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+  .pill-fail { background: var(--fail-bg); color: var(--fail-text); border-color: var(--fail-border); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+  .pill-blue { background: var(--accent-soft); color: var(--accent); border-color: #bfdbfe; }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 18px 24px 48px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .summary-banner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .summary-banner h2 { margin: 0 0 4px; font-size: 17.5px; }
+  .summary-banner p { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 780px; }
+  .kpi-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; min-width: 108px; }
+  .kpi .k { font-size: 11px; color: var(--subtle); }
+  .kpi .v { font-size: 15px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .section-head h3 { margin: 0; font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ctrl-btn {
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text);
+    padding: 5px 11px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .ctrl-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+  .ctrl-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+  /* Interactive 3D CAD Viewer */
+  .cad3d-shell { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #ffffff; }
+  .cad3d-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 9px 12px; background: #f8fafc; border-bottom: 1px solid var(--border);
+  }
+  .cad3d-group { display: flex; flex-wrap: wrap; gap: 5px; }
+  .cad3d-btn {
+    border: 1px solid #cbd5e1; background: #ffffff; color: #1e293b;
+    padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .cad3d-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .cad3d-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+  .cad3d-body { display: grid; grid-template-columns: 1fr 270px; min-height: 430px; }
+  @media (max-width: 900px) { .cad3d-body { grid-template-columns: 1fr; } }
+  .cad3d-viewport {
+    position: relative; height: 430px;
+    background: radial-gradient(circle at 50% 35%, #ffffff 0%, #eef2f7 100%);
+    user-select: none; touch-action: none;
+  }
+  .cad3d-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  .cad3d-canvas:active { cursor: grabbing; }
+  .cad3d-hud {
+    position: absolute; top: 10px; left: 12px; background: rgba(255,255,255,0.88);
+    border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 10px; font-size: 12px; color: #334155; pointer-events: none;
+  }
+  .cad3d-hint {
+    position: absolute; bottom: 10px; right: 12px; background: rgba(15,23,42,0.68);
+    color: #f8fafc; border-radius: 6px; padding: 4px 9px; font-size: 11.5px; pointer-events: none;
+  }
+  .cad3d-gizmo { position: absolute; bottom: 10px; left: 10px; width: 88px; height: 88px; pointer-events: none; }
+  .cad3d-sidebar { border-left: 1px solid var(--border); background: #ffffff; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+  .cad3d-side-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .cad3d-dims { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .cad3d-dims > div { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; }
+  .cad3d-dims span { font-size: 10.5px; color: var(--subtle); }
+  .cad3d-dims strong { font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .cad3d-explode { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .cad3d-explode-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .cad3d-explode input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .cad3d-part-list { display: flex; flex-direction: column; gap: 6px; }
+  .cad3d-part-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 5px 7px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; background: #ffffff; }
+  .cad3d-part-row:hover { background: #f8fafc; }
+  .cad3d-swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(15,23,42,0.2); }
+  .cad3d-part-name { color: #1e293b; line-height: 1.3; }
+
+  /* Videos */
+  .video-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .video-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .video-grid, .video-grid.cols-3 { grid-template-columns: 1fr; } }
+  .video-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #0f172a; display: flex; flex-direction: column; }
+  .video-meta { background: #ffffff; padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .video-title { font-size: 13.5px; font-weight: 700; }
+  .video-sub { font-size: 12px; color: var(--subtle); }
+  video { width: 100%; height: auto; display: block; background: #0f172a; }
+
+  /* Force-Domain Visualization */
+  .fd-conv-banner {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    color: #0c4a6e;
+    margin-bottom: 14px;
+  }
+  .fd-conv-sub { font-size: 12px; color: #0369a1; margin-top: 3px; }
+  .fd-bars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 1050px) { .fd-bars-grid { grid-template-columns: 1fr; } }
+  .fd-bar-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #ffffff;
+  }
+  .fd-bar-title {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
+    font-size: 13px; font-weight: 700; margin-bottom: 10px;
+  }
+  .fd-hand-tag { font-size: 11.5px; font-weight: 600; color: var(--accent); font-family: ui-monospace, monospace; }
+  .fd-bar-rows { position: relative; padding: 4px 0; display: flex; flex-direction: column; gap: 9px; }
+  .fd-target-zone {
+    position: absolute; top: 0; bottom: 0; background: rgba(16, 185, 129, 0.11);
+    border-left: 1px dashed rgba(5, 150, 105, 0.45);
+    border-right: 1px dashed rgba(5, 150, 105, 0.45);
+    pointer-events: none; z-index: 0;
+  }
+  .fd-hand-line {
+    position: absolute; top: 0; bottom: 0; width: 0;
+    border-left: 2px dashed #2563eb; pointer-events: none; z-index: 1;
+  }
+  .fd-bar-row { position: relative; z-index: 2; }
+  .fd-bar-label { font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .fd-dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+  .fd-bar-track { height: 10px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+  .fd-bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
+  .fd-bar-val { font-size: 11.5px; font-family: ui-monospace, monospace; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; }
+  .fd-bar-foot { font-size: 11px; color: var(--subtle); margin-top: 8px; }
+
+  .fd-scan-wrap { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; background: #ffffff; }
+  .fd-subhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 700; margin-bottom: 10px; }
+  .fd-subhint { font-size: 11.5px; font-weight: 500; color: var(--subtle); }
+  .fd-scan-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .fd-scan-table th, .fd-scan-table td { border: 1px solid var(--border); padding: 7px 8px; text-align: center; }
+  .fd-scan-table th { background: #f8fafc; font-weight: 600; color: var(--muted); }
+  .fd-scan-name { text-align: left !important; font-weight: 600; display: flex; align-items: center; gap: 7px; border: none !important; }
+  .fd-scan-eval { text-align: left !important; white-space: nowrap; }
+  .fd-cell-ok { background: #dcfce7; color: #166534; font-weight: 700; font-family: ui-monospace, monospace; }
+  .fd-cell-mid { background: #fef3c7; color: #92400e; font-weight: 700; font-family: ui-monospace, monospace; }
+  .fd-cell-fail { background: #fee2e2; color: #991b1b; font-weight: 600; font-family: ui-monospace, monospace; }
+  .fd-cell-na { background: #f8fafc; color: #94a3b8; }
+
+  .fd-trace-wrap { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #ffffff; }
+  .fd-trace-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fd-trace-canvas { width: 100%; height: 250px; display: block; cursor: crosshair; }
+  .fd-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .fd-leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .fd-leg-item i { width: 16px; height: 3px; display: inline-block; border-radius: 2px; }
+  .fd-leg-hint { margin-left: auto; font-size: 11.5px; color: var(--subtle); }
+
+  /* Static figures & tables */
+  .cad-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+  .cad-grid.equal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 960px) { .cad-grid, .cad-grid.equal { grid-template-columns: 1fr; } }
+  .figure-card { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #ffffff; }
+  .figure-cap { padding: 9px 12px; border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; background: #f8fafc; }
+  .figure-cap span.hint { font-size: 11.5px; font-weight: 500; color: var(--subtle); }
+  .figure-card img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+  .spec-table th, .spec-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); }
+  .spec-table th { color: var(--subtle); font-weight: 600; width: 38%; }
+  .spec-table td { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+
+  details { border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; margin-top: 12px; }
+  summary { padding: 10px 14px; cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--text); }
+  pre { margin: 0; padding: 12px 14px; overflow-x: auto; background: #0f172a; color: #e2e8f0; font-size: 12px; line-height: 1.5; border-radius: 0 0 8px 8px; }
+
+  .lightbox { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.86); z-index: 100; padding: 24px; align-items: center; justify-content: center; flex-direction: column; gap: 10px; }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: 95vw; max-height: 86vh; border-radius: 8px; background: #ffffff; }
+  .lightbox-caption { color: #f8fafc; font-size: 13.5px; }
+  .lightbox-close { position: fixed; top: 16px; right: 20px; background: rgba(255,255,255,0.16); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>RetargetMe 工具设计可视化（可交互 3D CAD · MuJoCo 仿真视频 · 前后力域对比）</h1>
+      <div class="subtitle">支持 3D CAD 任意旋转/正交视图/爆炸装配 · 同步仿真视频播放（MP4 + WebM 双源）· 改造前后接触力时域曲线与力域扫描窗口</div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="t01" role="tab">
+      T01 盒盖密封自锁卡爪
+      <span class="pill pill-ok">Agent 自主设计 · 40/40</span>
+    </button>
+    <button class="tab-btn" data-tab="c01" role="tab">
+      C01 注射笔 CAD 扳机握把
+      <span class="pill pill-warn">写卡参考工具 · 40/40</span>
+    </button>
+    <button class="tab-btn" data-tab="d02" role="tab">
+      D02 薄壁瓶盖四点防捏扁夹具
+      <span class="pill pill-warn">写卡参考工具 · 40/40</span>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <!-- ==================== T01 ==================== -->
+  <section id="panel-t01" class="panel active" data-video-group="t01">
+    <div class="summary-banner">
+      <div>
+        <h2>T01_lid_stays_closed — 桌面自锁斜面卡爪（Stage 5 Agent 自主设计）</h2>
+        <p>
+          任务要求二指夹爪将带密封条弹力的盒盖合严并松手后保持密封。裸夹爪一松手盖子就弹开（Stage 4 三次独立跑均为 0/40）。
+          Stage 5 中 Agent 自主用 <code>build123d</code> 设计了一个 <strong>45° 斜面 PTFE 卡爪</strong>，装在桌面 <code>x</code> 向弹簧滑轨（400 N/m）上：
+          压盖时盒盖前缘沿斜面自动顶开卡爪，压过底面后卡爪回弹咬住盖沿，夹爪撤离后零外力保持密封。
+        </p>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="k">Held-out 成功率</div><div class="v" style="color:var(--ok-text)">40 / 40</div></div>
+        <div class="kpi"><div class="k">压合力宽容范围</div><div class="v">20–235 N</div></div>
+        <div class="kpi"><div class="k">位置误差容差</div><div class="v">0–12 mm</div></div>
+        <div class="kpi"><div class="k">对人手接近度</div><div class="v">1.46×</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>1. 可交互 3D CAD 模型检视（WebGL 真实 STL 网格）<span class="pill pill-blue">可拖拽旋转 · 正交三视图切换</span></h3>
+      </div>
+      <div id="cad3d-t01"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>2. MuJoCo 真实仿真画面对比（改造前裸夹爪 vs. 改造后 Agent 设计 CAD 卡爪）</h3>
+        <div class="controls">
+          <button class="ctrl-btn" onclick="syncAction('t01','play')">▶ 同步播放</button>
+          <button class="ctrl-btn" onclick="syncAction('t01','pause')">⏸ 暂停</button>
+          <button class="ctrl-btn" onclick="syncAction('t01','restart')">↺ 同步重播</button>
+          <button class="ctrl-btn" data-rate="0.5" onclick="setRate('t01',0.5,this)">0.5× 慢放</button>
+          <button class="ctrl-btn active" data-rate="1" onclick="setRate('t01',1,this)">1× 原速</button>
+        </div>
+      </div>
+      <div class="video-grid">
+        <div class="video-card">
+          <div class="video-meta">
+            <div>
+              <div class="video-title">改造前：裸二指夹爪（Stage 4 r0 基线）</div>
+              <div class="video-sub">压到底后只要一松手，密封条弹力立刻把盒盖顶开</div>
+            </div>
+            <span class="pill pill-fail">FAILED · SPRANG_OPEN (0/40)</span>
+          </div>
+          <video controls loop muted autoplay playsinline preload="auto">
+            <source src="t01_bare.mp4" type="video/mp4" />
+            <source src="t01_bare.webm" type="video/webm" />
+          </video>
+        </div>
+        <div class="video-card">
+          <div class="video-meta">
+            <div>
+              <div class="video-title">改造后：加装 Agent 设计 CAD 自锁卡爪（Stage 5 r0）</div>
+              <div class="video-sub">盒盖沿 45° 斜面推开绿色自锁卡爪，到位后卡爪弹回死锁盒盖</div>
+            </div>
+            <span class="pill pill-ok">PASSED · OK (40/40)</span>
+          </div>
+          <video controls loop muted autoplay playsinline preload="auto">
+            <source src="t01_tool.mp4" type="video/mp4" />
+            <source src="t01_tool.webm" type="video/webm" />
+          </video>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>3. 改造前后力域对比可视化（对人手接近度 · 20–235 N 力域扫描 · 实时接触力曲线）<span class="pill pill-ok">真实 MuJoCo 实测数据</span></h3>
+      </div>
+      <div id="force-t01"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>4. 静态工程三视图（正视 / 侧视 / 俯视 + 等轴测）与场景安装位置</h3>
+      </div>
+      <div class="cad-grid">
+        <div class="figure-card">
+          <div class="figure-cap">
+            <span>parts/wedge.py 正交三视图 + 等轴测（真实 STL 网格渲染）</span>
+            <span class="hint">点击放大</span>
+          </div>
+          <img src="t01_cad_3view.png" alt="T01 CAD 3-view" onclick="openLightbox(this.src, 'T01 Agent 自主设计 PTFE 自锁卡爪 — CAD 正交三视图 + 等轴测（26.0 × 32.0 × 18.0 mm）')" />
+        </div>
+        <div>
+          <div class="figure-card">
+            <div class="figure-cap">
+              <span>桌面安装特写（盒盖合上前的对齐位置）</span>
+              <span class="hint">点击放大</span>
+            </div>
+            <img src="t01_scene.png" alt="T01 Scene" onclick="openLightbox(this.src, 'T01 场景安装特写：PTFE 自锁卡爪装在桌面弹簧滑轨上')" />
+          </div>
+          <table class="spec-table">
+            <tr><th>零件类型</th><td>build123d 单件实体（已导出 STL + STEP）</td></tr>
+            <tr><th>外包络尺寸</th><td>26.0 × 32.0 × 18.0 mm</td></tr>
+            <tr><th>质量 / 材质</th><td>22.8 g / 10.35 cm³（PTFE，μ = 0.05–0.12）</td></tr>
+            <tr><th>最小壁厚</th><td>1.7 mm（通过 3D 打印门禁）</td></tr>
+            <tr><th>弹簧副参数</th><td>world X向滑轨，行程 [-18, 0] mm，k = 400 N/m</td></tr>
+            <tr><th>接触指标 vs 人手</th><td>contacts 1.00× | largest 1.46× | total 1.46×</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <details>
+        <summary>查看 Agent 自动编写的 CAD 源码（parts/wedge.py &amp; design.py）</summary>
+        <pre># parts/wedge.py  (build123d, 单位 mm)
+from build123d import BuildPart, BuildSketch, Plane, Polygon, extrude
+
+def make(slope=17.0, back=9.0, tip=1.0, width=30.0):
+    top = tip + slope
+    with BuildPart() as part:
+        with BuildSketch(Plane.XZ):
+            Polygon((0.0, 0.0), (0.0, tip), (-slope, top),
+                    (-slope - back, top), (-slope - back, 0.0), align=None)
+        extrude(amount=width / 2.0, both=True)
+    return part.part
+
+# design.py  (装配到桌面 X 向 400 N/m 弹簧滑轨)
+from rtm.design import Design, CadPart, SprungBody, Slide
+
+def build(task, params):
+    p = params or {}
+    z_u = float(p.get("hook_z", 0.0553))
+    x_tip = float(p.get("hook_x", -0.036))
+    d = Design()
+    parts = [CadPart(
+        file="parts/wedge.py",
+        params={"slope": 17.0, "back": 9.0, "tip": 1.0, "width": 32.0},
+        pos=(x_tip, 0.042, z_u), euler=(0.0, 0.0, 0.0), material="PTFE",
+    )]
+    d.add_sprung(SprungBody(
+        mount="world", pos=(0.0, 0.0, 0.0),
+        joint=Slide(axis=(1, 0, 0), travel=(-0.018, 0.0), stiffness=400.0),
+        parts=parts,
+    ))
+    return d</pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== C01 ==================== -->
+  <section id="panel-c01" class="panel" data-video-group="c01">
+    <div class="summary-banner">
+      <div>
+        <h2>C01_pen_dose_press — 注射笔 CAD 扳机握把（写卡参考工具 · Stage 5 待重跑）</h2>
+        <p>
+          任务要求二指夹爪将注射笔笔尖贴合到注射垫后，沿笔轴按下后端剂量按钮 10 mm（需同时稳持笔身 + 轴向按压）。
+          裸夹爪单自由度无法兼顾抓持与按压（Stage 4 三次独立跑均为 0/40）。
+          参考工具使用 <code>build123d</code> 建出一个套在笔身上的 <strong>PLA 扳机骨架</strong>，配铰接摆杆、弹簧扳机片与两侧弹簧硅胶夹垫：
+          夹爪一捏，一指顶住固定背板、另一指压下扳机片，通过杠杆把径向捏合力转化为轴向按压按钮的行程。
+        </p>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="k">参考工具成功率</div><div class="v" style="color:var(--ok-text)">40 / 40</div></div>
+        <div class="kpi"><div class="k">裸夹爪 Stage 4</div><div class="v" style="color:var(--fail-text)">0 / 40</div></div>
+        <div class="kpi"><div class="k">整装外包络</div><div class="v">103×67×162 mm</div></div>
+        <div class="kpi"><div class="k">组合材质</div><div class="v">PLA+TPU+硅胶</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>1. 可交互 3D CAD 模型检视（总装/单骨架切换、爆炸展开与零件显隐）<span class="pill pill-blue">可拖拽旋转 · 爆炸视图</span></h3>
+      </div>
+      <div id="cad3d-c01"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>2. MuJoCo 真实仿真画面对比（改造前裸夹爪 vs. 改造后 CAD 扳机握把）</h3>
+        <div class="controls">
+          <button class="ctrl-btn" onclick="syncAction('c01','play')">▶ 同步播放</button>
+          <button class="ctrl-btn" onclick="syncAction('c01','pause')">⏸ 暂停</button>
+          <button class="ctrl-btn" onclick="syncAction('c01','restart')">↺ 同步重播</button>
+          <button class="ctrl-btn" data-rate="0.5" onclick="setRate('c01',0.5,this)">0.5× 慢放</button>
+          <button class="ctrl-btn active" data-rate="1" onclick="setRate('c01',1,this)">1× 原速</button>
+        </div>
+      </div>
+      <div class="video-grid">
+        <div class="video-card">
+          <div class="video-meta">
+            <div>
+              <div class="video-title">改造前：裸二指夹爪（Stage 4 r1 基线）</div>
+              <div class="video-sub">笔身抵住垫子后无法再给后端按钮提供 10 mm 轴向推力</div>
+            </div>
+            <span class="pill pill-fail">FAILED · SHORT (0/40)</span>
+          </div>
+          <video controls loop muted autoplay playsinline preload="auto">
+            <source src="c01_bare.mp4" type="video/mp4" />
+            <source src="c01_bare.webm" type="video/webm" />
+          </video>
+        </div>
+        <div class="video-card">
+          <div class="video-meta">
+            <div>
+              <div class="video-title">改造后：加装 CAD 扳机握把（参考工具）</div>
+              <div class="video-sub">夹爪抓持握把移至注射垫并闭合手指，杠杆将捏合力转为按压按钮</div>
+            </div>
+            <span class="pill pill-ok">PASSED · OK (40/40)</span>
+          </div>
+          <video controls loop muted autoplay playsinline preload="auto">
+            <source src="c01_tool.mp4" type="video/mp4" />
+            <source src="c01_tool.webm" type="video/webm" />
+          </video>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>3. 改造前后力域对比可视化（对人手接近度 · 20–235 N 力域扫描 · 实时接触力曲线）<span class="pill pill-ok">真实 MuJoCo 实测数据</span></h3>
+      </div>
+      <div id="force-c01"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>4. 静态工程三视图（总装 &amp; 单独 3D 打印 PLA 骨架）与场景安装</h3>
+      </div>
+      <div class="cad-grid equal">
+        <div class="figure-card">
+          <div class="figure-cap">
+            <span>总装正交三视图（品红=PLA CAD骨架，绿=弹簧夹垫+扳机+杠杆）</span>
+            <span class="hint">点击放大</span>
+          </div>
+          <img src="c01_cad_3view.png" alt="C01 Assembly 3-view" onclick="openLightbox(this.src, 'C01 扳机握把总装正交三视图 + 等轴测（103.0 × 67.0 × 162.0 mm）')" />
+        </div>
+        <div class="figure-card">
+          <div class="figure-cap">
+            <span>单独 PLA CAD 骨架三视图（rtm/tasks/parts/pen_trigger_frame.py）</span>
+            <span class="hint">点击放大</span>
+          </div>
+          <img src="c01_cad_frame_3view.png" alt="C01 CAD Frame 3-view" onclick="openLightbox(this.src, 'C01 单独可 3D 打印 PLA 骨架正交三视图 + 等轴测（103.0 × 61.0 × 162.0 mm）')" />
+        </div>
+      </div>
+      <div class="cad-grid" style="margin-top:16px;">
+        <div class="figure-card">
+          <div class="figure-cap">
+            <span>注射笔上装配实景特写（带防侧翻支撑腿）</span>
+            <span class="hint">点击放大</span>
+          </div>
+          <img src="c01_scene.png" alt="C01 Scene" onclick="openLightbox(this.src, 'C01 注射笔套合扳机握把实景特写')" />
+        </div>
+        <div>
+          <table class="spec-table" style="margin-top:0;">
+            <tr><th>安装位置</th><td>object:pen（预装在注射笔笔身上）</td></tr>
+            <tr><th>PLA 骨架外包络</th><td>103.0 × 61.0 × 162.0 mm（含 ⌀4.2 mm 销孔与防滚腿）</td></tr>
+            <tr><th>总装外包络</th><td>103.0 × 67.0 × 162.0 mm</td></tr>
+            <tr><th>材料组合</th><td>PLA（骨架/杠杆）+ TPU95A（捏持面）+ SILICONE30A（夹持垫）</td></tr>
+            <tr><th>传动原理</th><td>夹爪 Y 向捏合 → 绕 Z 轴铰接杠杆 → X 向轴向按压按钮</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== D02 ==================== -->
+  <section id="panel-d02" class="panel" data-video-group="d02">
+    <div class="summary-banner">
+      <div>
+        <h2>D02_thin_cap_loosen — 薄壁瓶盖四点防捏扁夹具（两套写卡参考工具 · Stage 5 待重跑）</h2>
+        <p>
+          薄壁瓶盖被二指夹爪直接对夹时（2 点受力），只要压紧力大到足够拧断防盗环，椭圆变形就把瓶盖锁死在瓶口螺纹上拧不动（Stage 4 三次独立跑均为 0/40）。
+          参考工具提供两种均压思路：<strong>方案 A（瓶盖四点弹簧箍）</strong>把外力通过 4 块径向弹簧硅胶垫均布到 4 个象限，夹爪只需捏上方立片旋转；
+          <strong>方案 B（夹爪四板指垫）</strong>直接装在左右指垫上，每指两块 ±60° 斜置弹簧硅胶板形成 4 点圆周包络接触。
+        </p>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><div class="k">两种参考工具</div><div class="v" style="color:var(--ok-text)">均 40 / 40</div></div>
+        <div class="kpi"><div class="k">裸夹爪 Stage 4</div><div class="v" style="color:var(--fail-text)">0 / 40</div></div>
+        <div class="kpi"><div class="k">接触点数提升</div><div class="v">2 → 4 点</div></div>
+        <div class="kpi"><div class="k">组合材质</div><div class="v">PLA + 硅胶</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>1. 可交互 3D CAD 模型检视（支持方案 A 弹簧箍 / 方案 B 四板指垫切换 &amp; 爆炸展开）<span class="pill pill-blue">可拖拽旋转 · 爆炸视图</span></h3>
+      </div>
+      <div id="cad3d-d02"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>2. MuJoCo 真实仿真画面对比（改造前裸夹爪 vs. 方案 A 瓶盖箍 vs. 方案 B 指垫四板爪）</h3>
+        <div class="controls">
+          <button class="ctrl-btn" onclick="syncAction('d02','play')">▶ 同步播放</button>
+          <button class="ctrl-btn" onclick="syncAction('d02','pause')">⏸ 暂停</button>
+          <button class="ctrl-btn" onclick="syncAction('d02','restart')">↺ 同步重播</button>
+          <button class="ctrl-btn" data-rate="0.5" onclick="setRate('d02',0.5,this)">0.5× 慢放</button>
+          <button class="ctrl-btn active" data-rate="1" onclick="setRate('d02',1,this)">1× 原速</button>
+        </div>
+      </div>
+      <div class="video-grid cols-3">
+        <div class="video-card">
+          <div class="video-meta">
+            <div>
+              <div class="video-title">改造前：裸二指夹爪（Stage 4 r0 基线）</div>
+              <div class="video-sub">两点夹紧捏扁薄壁盖，越用力越锁死</div>
+            </div>
+            <span class="pill pill-fail">FAILED · SEALED</span>
+          </div>
+          <video controls loop muted autoplay playsinline preload="auto">
+            <source src="d02_bare.mp4" type="video/mp4" />
+            <source src="d02_bare.webm" type="video/webm" />
+          </video>
+        </div>
+        <div class="video-card">
+          <div class="video-meta">
+            <div>
+              <div class="video-title">改造后 A：瓶盖四点弹簧箍（object:cap）</div>
+              <div class="video-sub">夹爪捏顶部立片旋转，4 块弹簧垫均匀传递扭矩</div>
+            </div>
+            <span class="pill pill-ok">PASSED · 40/40</span>
+          </div>
+          <video controls loop muted autoplay playsinline preload="auto">
+            <source src="d02_collar.mp4" type="video/mp4" />
+            <source src="d02_collar.webm" type="video/webm" />
+          </video>
+        </div>
+        <div class="video-card">
+          <div class="video-meta">
+            <div>
+              <div class="video-title">改造后 B：夹爪 ±60° 四板指垫（left/right_pad）</div>
+              <div class="video-sub">每指 2 块斜置弹簧板，闭合即构成 4 点圆周抓持</div>
+            </div>
+            <span class="pill pill-ok">PASSED · 40/40</span>
+          </div>
+          <video controls loop muted autoplay playsinline preload="auto">
+            <source src="d02_jaw.mp4" type="video/mp4" />
+            <source src="d02_jaw.webm" type="video/webm" />
+          </video>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>3. 改造前后力域对比可视化（对人手接近度 · 20–235 N 力域扫描 · 实时接触力曲线）<span class="pill pill-ok">真实 MuJoCo 实测数据</span></h3>
+      </div>
+      <div id="force-d02"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h3>4. 静态工程三视图与装配实景特写</h3>
+      </div>
+      <div class="cad-grid equal">
+        <div class="figure-card">
+          <div class="figure-cap">
+            <span>方案 A：瓶盖四点弹簧箍正交三视图（45.0 × 45.0 × 49.0 mm）</span>
+            <span class="hint">点击放大</span>
+          </div>
+          <img src="d02_collar_3view.png" alt="D02 Collar 3-view" onclick="openLightbox(this.src, 'D02 方案 A：瓶盖四点弹簧箍正交三视图 + 等轴测（45.0 × 45.0 × 49.0 mm）')" />
+        </div>
+        <div class="figure-card">
+          <div class="figure-cap">
+            <span>方案 B：单指 ±60° 双弹簧硅胶板正交三视图（20.2 × 10.2 × 10.0 mm）</span>
+            <span class="hint">点击放大</span>
+          </div>
+          <img src="d02_jaw_3view.png" alt="D02 Jaw 3-view" onclick="openLightbox(this.src, 'D02 方案 B：单指 ±60° 双弹簧硅胶板正交三视图 + 等轴测（20.2 × 10.2 × 10.0 mm）')" />
+        </div>
+      </div>
+      <div class="cad-grid equal" style="margin-top:16px;">
+        <div class="figure-card">
+          <div class="figure-cap">
+            <span>方案 A 场景特写：扣合在薄壁瓶盖上的四点弹簧箍</span>
+            <span class="hint">点击放大</span>
+          </div>
+          <img src="d02_collar_scene.png" alt="D02 Collar Scene" onclick="openLightbox(this.src, 'D02 方案 A 场景特写')" />
+        </div>
+        <div class="figure-card">
+          <div class="figure-cap">
+            <span>方案 B 场景特写：左右夹爪指垫上的四板包络爪</span>
+            <span class="hint">点击放大</span>
+          </div>
+          <img src="d02_jaw_scene.png" alt="D02 Jaw Scene" onclick="openLightbox(this.src, 'D02 方案 B 场景特写')" />
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox(event, true)">关闭 (ESC)</button>
+  <img id="lightbox-img" src="" alt="Zoomed view" />
+  <div id="lightbox-cap" class="lightbox-caption"></div>
+</div>
+
+<script src="cad_meshes.js"></script>
+<script src="cad_viewer.js"></script>
+<script src="force_data.js"></script>
+<script src="force_viz.js"></script>
+<script>
+  const cadViewers = {};
+  const forcePlots = {};
+
+  function ensureTabInitialized(tabId) {
+    if (!cadViewers[tabId]) {
+      if (tabId === 't01') {
+        cadViewers.t01 = new window.CadViewer(document.getElementById('cad3d-t01'), 't01');
+      } else if (tabId === 'c01') {
+        cadViewers.c01 = new window.CadViewer(document.getElementById('cad3d-c01'), 'c01_assembly', {
+          choices: [
+            { key: 'c01_assembly', label: '扳机握把总装 (5件)' },
+            { key: 'c01_frame', label: '单独 PLA 3D打印骨架' }
+          ]
+        });
+      } else if (tabId === 'd02') {
+        cadViewers.d02 = new window.CadViewer(document.getElementById('cad3d-d02'), 'd02_collar', {
+          choices: [
+            { key: 'd02_collar', label: '方案 A：瓶盖四点弹簧箍' },
+            { key: 'd02_jaw', label: '方案 B：单指 ±60° 双板爪' }
+          ]
+        });
+      }
+    }
+    if (!forcePlots[tabId] && window.renderForceDomain) {
+      forcePlots[tabId] = window.renderForceDomain('force-' + tabId, tabId);
+    } else if (forcePlots[tabId] && forcePlots[tabId].redraw) {
+      setTimeout(() => forcePlots[tabId].redraw(), 30);
+    }
+  }
+  ensureTabInitialized('t01');
+
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      tabBtns.forEach(b => b.classList.toggle('active', b === btn));
+      panels.forEach(p => {
+        const active = p.id === 'panel-' + target;
+        p.classList.toggle('active', active);
+        p.querySelectorAll('video').forEach(v => {
+          if (active) { v.play().catch(() => {}); } else { v.pause(); }
+        });
+      });
+      ensureTabInitialized(target);
+    });
+  });
+
+  function getVideos(group) {
+    return document.querySelectorAll(`[data-video-group="${group}"] video`);
+  }
+  function syncAction(group, action) {
+    getVideos(group).forEach(v => {
+      if (action === 'play') v.play().catch(() => {});
+      else if (action === 'pause') v.pause();
+      else if (action === 'restart') { v.currentTime = 0; v.play().catch(() => {}); }
+    });
+  }
+  function setRate(group, rate, btn) {
+    getVideos(group).forEach(v => { v.playbackRate = rate; });
+    btn.parentElement.querySelectorAll('[data-rate]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function openLightbox(src, cap) {
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox-cap').textContent = cap || '';
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function closeLightbox(e, force) {
+    if (force || e.target.id === 'lightbox') {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+  });
+</script>
+</body>
+</html>

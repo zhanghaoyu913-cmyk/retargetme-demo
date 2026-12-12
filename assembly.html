@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RetargetMe — Dynamic 3D Assembly &amp; 3D-Printability Explorer</title>
+<style>
+  :root {
+    --bg: #0b0f17; --panel: #111826; --card: #161f31; --border: #243047;
+    --text: #e6edf7; --muted: #8ea0bd; --accent: #38bdf8;
+    --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --teal: #14b8a6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--border); gap: 14px; flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: 0.2px; display: flex; align-items: center; gap: 10px; }
+  .brand span.pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.16); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+  nav.unav { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav.unav a { color: var(--muted); text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 8px; border: 1px solid transparent; white-space: nowrap; }
+  nav.unav a:hover { color: var(--text); border-color: var(--border); background: #141c2a; }
+  nav.unav a.on { color: #fff; background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); }
+  .dombar { display: flex; gap: 6px; overflow-x: auto; padding: 7px 18px; background: #0d1420; border-bottom: 1px solid var(--border); scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+  .dtab { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; background: #111824; color: var(--muted); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .dtab:hover { color: var(--text); border-color: #36507a; }
+  .dtab .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; color: #cfe9ff; }
+  .dtab .cnt { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11px; padding: 0 6px; border-radius: 999px; background: #1b2638; color: #b6c4d8; }
+  .dtab.on { color: #fff; background: linear-gradient(180deg, rgba(56,189,248,.2), rgba(56,189,248,.06)); border-color: rgba(56,189,248,.7); }
+  .dtab.on .cnt { background: rgba(56,189,248,.3); color: #fff; }
+  .dtab:disabled { opacity: .4; cursor: default; }
+  .main { flex: 1; display: grid; grid-template-columns: 1fr 390px; min-height: 0; }
+  @media (max-width: 980px) { .main { grid-template-columns: 1fr; grid-template-rows: 58vh 1fr; } }
+  .stage-wrap { position: relative; display: flex; flex-direction: column; min-height: 0; background: radial-gradient(circle at 50% 35%, #162238 0%, #090d14 80%); }
+  #viewport { flex: 1; min-height: 0; position: relative; }
+  .hud-top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; gap: 10px; }
+  .hud-pill { pointer-events: auto; background: rgba(15, 22, 36, 0.88); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 12px; display: flex; align-items: center; gap: 10px; }
+  select { background: #0c1220; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; font-size: 12px; max-width: 280px; }
+  .controls { background: var(--panel); border-top: 1px solid var(--border); padding: 10px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .ctrl-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  button { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: rgba(56,189,248,0.2); border-color: rgba(56,189,248,0.5); color: #fff; }
+  input[type=range] { flex: 1; accent-color: var(--accent); min-width: 140px; }
+  .sidebar { background: var(--panel); border-left: 1px solid var(--border); overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .card h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .b-green { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35); }
+  .b-amber { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+  .b-red { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+  .b-blue { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; font-size: 12px; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-weight: 600; text-align: right; }
+  .part-row { border-top: 1px solid var(--border); padding-top: 7px; margin-top: 7px; font-size: 11.5px; }
+  .part-row .pname { font-weight: 600; color: #f1f5f9; }
+  .part-row .pmeta { color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .desc { font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+  .legend { display: flex; gap: 10px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    RetargetMe <span class="pill">3D Assembly &amp; Printability</span>
+  </div>
+  <nav class="unav">
+    <a href="real_tasks.html">Real-Mesh Benchmark · 真实网格基准</a>
+    <a href="assembly.html" class="on">3D Assembly · 装配与打印</a>
+    <a href="force3d.html">3D Force Domains · 三维力域</a>
+    <a href="workflow.html">Workflow · 工作流</a>
+  </nav>
+</header>
+<div class="dombar" id="domBar" role="tablist" aria-label="力域"></div>
+
+<div class="main">
+  <div class="stage-wrap">
+    <div id="viewport"></div>
+    <div class="hud-top">
+      <div class="hud-pill">
+        <label for="taskSel" style="color:var(--muted)">任务:</label>
+        <select id="taskSel"></select>
+      </div>
+      <div class="hud-pill" id="phaseHud">
+        <span class="badge b-blue" id="phaseBadge">LOADING</span>
+        <span id="withdrawTxt" style="font-variant-numeric:tabular-nums">0.0 mm</span>
+        <span class="badge b-green" id="statusBadge">CLEAR</span>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="ctrl-row">
+        <button id="playBtn" class="primary">Pause</button>
+        <input id="scrubber" type="range" min="0" max="35" step="1" value="0" />
+        <span id="frameTxt" style="font-size:12px;color:var(--muted);min-width:58px;text-align:right">1 / 36</span>
+      </div>
+      <div class="ctrl-row" style="justify-content:space-between">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button id="btnDis">Disassembled (80 mm)</button>
+          <button id="btnSeat">Seated (0 mm)</button>
+          <button id="btnAct">Peak Stroke</button>
+          <button id="btnXray">X-Ray Substrates</button>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:#5a6578"></i>Mount Substrate</span>
+          <span><i class="dot" style="background:#389ee0"></i>Fixed Tool</span>
+          <span><i class="dot" style="background:#f28c38"></i>Sprung / Compliant</span>
+          <span><i class="dot" style="background:#29c7ad"></i>Silicone / Target</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="card">
+      <h3>Mount Architecture <span id="archBadge" class="badge b-blue">—</span></h3>
+      <div class="kv" id="archKv"></div>
+    </div>
+    <div class="card">
+      <h3>3D Printability &amp; Fab <span id="printBadge" class="badge b-green">—</span></h3>
+      <div class="kv" id="printKv"></div>
+      <div id="partsList"></div>
+    </div>
+    <div class="card">
+      <h3>Stage 6.5 &amp; GPU Runout Gate <span id="gateBadge" class="badge b-green">—</span></h3>
+      <div class="kv" id="gateKv"></div>
+      <div id="gateProblems" style="margin-top:6px;font-size:11.5px;color:#fca5a5"></div>
+    </div>
+    <div class="card">
+      <h3>Task Context</h3>
+      <p class="desc" id="taskDesc">—</p>
+    </div>
+  </aside>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+
+const vp = document.getElementById('viewport');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, vp.clientWidth / Math.max(1, vp.clientHeight), 1, 5000);
+camera.position.set(190, 140, 175);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(vp.clientWidth, vp.clientHeight);
+vp.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 0, 0);
+
+// Lights
+scene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
+const dir1 = new THREE.DirectionalLight(0xffffff, 1.05);
+dir1.position.set(220, 260, 300);
+scene.add(dir1);
+const dir2 = new THREE.DirectionalLight(0x93c5fd, 0.45);
+dir2.position.set(-220, -140, 160);
+scene.add(dir2);
+
+// Z-up subtle grid (rotate Three.js XZ grid to XY)
+const grid = new THREE.GridHelper(320, 16, 0x334155, 0x1e293b);
+grid.rotation.x = Math.PI / 2;
+grid.position.z = -90;
+scene.add(grid);
+scene.up.set(0, 0, 1);
+camera.up.set(0, 0, 1);
+
+const rootGroup = new THREE.Group();
+scene.add(rootGroup);
+
+let manifest = [];
+let bundle = null;
+let meshMap = new Map();
+let substrateMats = [];
+let frameIdx = 0;
+let playing = true;
+let xray = false;
+let lastTick = performance.now();
+
+const taskSel = document.getElementById('taskSel');
+const scrubber = document.getElementById('scrubber');
+const playBtn = document.getElementById('playBtn');
+const frameTxt = document.getElementById('frameTxt');
+const phaseBadge = document.getElementById('phaseBadge');
+const withdrawTxt = document.getElementById('withdrawTxt');
+const statusBadge = document.getElementById('statusBadge');
+
+function badgeClass(val) {
+  if (['PRINT_READY', 'TRUE_SUCCESS', 'CLEAR', 'SEATED', 'PASS'].includes(val)) return 'badge b-green';
+  if (['NEEDS_SUPPORTS', 'CNC_OR_HYBRID', 'ACTUATING', 'object_adapter', 'hybrid'].includes(val)) return 'badge b-amber';
+  if (['UNPRINTABLE', 'FAKE_SUCCESS', 'PARTIAL_OR_UNSAFE', 'CLASH', 'FAIL'].includes(val)) return 'badge b-red';
+  return 'badge b-blue';
+}
+
+function buildGeometry(m) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(m.vertices, 3));
+  geo.setIndex(m.faces);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function applyFrame(idx) {
+  if (!bundle || !bundle.frames.length) return;
+  frameIdx = ((idx % bundle.frames.length) + bundle.frames.length) % bundle.frames.length;
+  scrubber.value = frameIdx;
+  frameTxt.textContent = `${frameIdx + 1} / ${bundle.frames.length}`;
+  const fr = bundle.frames[frameIdx];
+  phaseBadge.textContent = fr.phase.toUpperCase();
+  phaseBadge.className = badgeClass(fr.status);
+  withdrawTxt.textContent = `Withdraw: ${fr.withdraw_mm.toFixed(1)} mm`;
+  statusBadge.textContent = fr.status;
+  statusBadge.className = badgeClass(fr.status);
+
+  for (const [id, pose] of Object.entries(fr.poses)) {
+    const obj = meshMap.get(id);
+    if (!obj) continue;
+    obj.position.set(pose.pos_mm[0], pose.pos_mm[1], pose.pos_mm[2]);
+    obj.quaternion.set(pose.quat_xyzw[0], pose.quat_xyzw[1], pose.quat_xyzw[2], pose.quat_xyzw[3]);
+  }
+}
+
+function renderSidebar(b, mItem) {
+  const a = b.architecture;
+  const p = b.printability;
+  const g = b.geometry_gate;
+
+  const archBadge = document.getElementById('archBadge');
+  archBadge.textContent = a.architecture_class;
+  archBadge.className = badgeClass(a.architecture_class);
+
+  document.getElementById('archKv').innerHTML = `
+    <span class="k">Mounts used</span><span class="v">${a.mounts_used.join(', ') || 'none'}</span>
+    <span class="k">Total parts</span><span class="v">${a.total_parts}</span>
+    <span class="k">Total tool mass</span><span class="v">${a.total_mass_g.toFixed(1)} g</span>
+    <span class="k">Passive joints</span><span class="v">${a.has_passive_joints ? a.joint_types.join(', ') : 'Rigid only'}</span>
+  `;
+
+  const printBadge = document.getElementById('printBadge');
+  printBadge.textContent = p.printable_verdict;
+  printBadge.className = badgeClass(p.printable_verdict);
+
+  document.getElementById('printKv').innerHTML = `
+    <span class="k">Build plate (&le; 250 mm)</span><span class="v">${p.all_fit_build_plate ? 'All fit' : 'EXCEEDS'}</span>
+    <span class="k">Watertight solids</span><span class="v">${p.all_watertight ? 'All valid' : 'Check mesh'}</span>
+    <span class="k">Max &gt;45&deg; overhang</span><span class="v">${(p.max_overhang_fraction_45deg * 100).toFixed(1)}%</span>
+  `;
+
+  document.getElementById('partsList').innerHTML = p.parts.map(pt => `
+    <div class="part-row">
+      <div class="pname">${pt.name} <span style="color:var(--accent)">(${pt.material})</span></div>
+      <div class="pmeta">
+        Mount: <b>${pt.mount}</b> · ${pt.extents_mm.join(' × ')} mm<br/>
+        Best print axis: <b>${pt.recommended_print_axis}</b> · Overhang: ${(pt.overhang_fraction_45deg*100).toFixed(1)}%
+        ${pt.wall_thickness_gpu ? `· Wall min: <b>${pt.wall_thickness_gpu.thinnest_mm} mm</b>` : ''}
+      </div>
+    </div>
+  `).join('');
+
+  const execV = mItem ? mItem.exec_verdict : (g.passed ? 'PASS' : 'FAIL');
+  const gateBadge = document.getElementById('gateBadge');
+  gateBadge.textContent = execV;
+  gateBadge.className = badgeClass(execV);
+
+  const vetoes = (mItem && mItem.hard_veto_flags && mItem.hard_veto_flags.length)
+    ? mItem.hard_veto_flags.join(', ') : 'NONE';
+  document.getElementById('gateKv').innerHTML = `
+    <span class="k">Stage 6.5 Execution</span><span class="v">${execV}</span>
+    <span class="k">Anti-Fake Vetoes</span><span class="v">${vetoes}</span>
+    <span class="k">GPU Runout Gate</span><span class="v">${g.passed ? 'PASSED' : 'FAILED'}</span>
+  `;
+  document.getElementById('gateProblems').textContent = g.problems.length ? g.problems.join(' | ') : '';
+  document.getElementById('taskDesc').textContent = b.description || '';
+}
+
+async function loadTask(tid) {
+  const mItem = manifest.find(x => x.task_id === tid) || manifest[0];
+  // Manifest entries mix bare file names and 'assembly_data/<file>' paths; normalise both.
+  const fname = String(mItem.file || `${mItem.task_id}.json`).replace(/^(\.\/)?assembly_data\//, '');
+  const resp = await fetch(`./assembly_data/${fname}`);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} — assembly_data/${fname}`);
+  bundle = await resp.json();
+
+  // Clear previous meshes
+  while (rootGroup.children.length) rootGroup.remove(rootGroup.children[0]);
+  meshMap.clear();
+  substrateMats = [];
+
+  for (const o of bundle.objects) {
+    const geo = buildGeometry(o.mesh);
+    const isSub = o.role === 'substrate' || o.role === 'target_object';
+    const mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(o.color[0], o.color[1], o.color[2]),
+      roughness: isSub ? 0.65 : 0.35,
+      metalness: o.material === 'STEEL' ? 0.65 : 0.12,
+      transparent: (o.color[3] < 0.99) || (xray && isSub),
+      opacity: xray && isSub ? 0.25 : o.color[3],
+      side: THREE.DoubleSide,
+    });
+    if (isSub) substrateMats.push({ mat, baseOpacity: o.color[3] });
+    const mesh = new THREE.Mesh(geo, mat);
+    rootGroup.add(mesh);
+    meshMap.set(o.id, mesh);
+  }
+
+  scrubber.max = Math.max(0, bundle.frames.length - 1);
+  renderSidebar(bundle, mItem);
+  applyFrame(0);
+}
+
+playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? 'Pause' : 'Play'; };
+scrubber.oninput = () => { playing = false; playBtn.textContent = 'Play'; applyFrame(parseInt(scrubber.value, 10)); };
+document.getElementById('btnDis').onclick = () => { playing = false; playBtn.textContent = 'Play'; applyFrame(0); };
+document.getElementById('btnSeat').onclick = () => { playing = false; playBtn.textContent = 'Play'; applyFrame(Math.round(bundle.frames.length * 0.41)); };
+document.getElementById('btnAct').onclick = () => { playing = false; playBtn.textContent = 'Play'; applyFrame(Math.round(bundle.frames.length * 0.52)); };
+document.getElementById('btnXray').onclick = () => {
+  xray = !xray;
+  for (const s of substrateMats) {
+    s.mat.transparent = xray || s.baseOpacity < 0.99;
+    s.mat.opacity = xray ? 0.22 : s.baseOpacity;
+    s.mat.needsUpdate = true;
+  }
+};
+taskSel.onchange = () => selectTask(taskSel.value);
+
+/* ---------- Force-domain grouping (shared vocabulary with real_tasks.html / force3d.html) ---------- */
+const DOMAINS = [
+  ['A', 'Access / Reach', '可达与抓取'], ['C', 'Co-Action', '协同双通道施力'], ['D', 'Distribution / Torque', '力分布与扭矩'],
+  ['I', 'Inertia / Level', '惯性与防倾洒'], ['L', 'Load Limiting', '易碎载荷限制'], ['M', 'Mechanical Advantage', '机械增益/杠杆'],
+  ['S', 'Sensing / Alignment', '盲插与被动对准'], ['T', 'Temporal Hold', '持久保持/机构锁止'], ['X', 'Dexterous Tool', '灵巧手级工具操控'],
+  ['G', 'Quick-Change Galleries', '多工位快换工作站'],
+];
+const domOf = (tid) => String(tid).charAt(0).toUpperCase();
+let activeDomain = 'ALL';
+function renderDomainUI(currentTid) {
+  const counts = {};
+  for (const t of manifest) counts[domOf(t.task_id)] = (counts[domOf(t.task_id)] || 0) + 1;
+  const bar = document.getElementById('domBar');
+  bar.innerHTML = [`<button class="dtab ${activeDomain === 'ALL' ? 'on' : ''}" data-d="ALL">All · 全部 <span class="cnt">${manifest.length}</span></button>`]
+    .concat(DOMAINS.map(([c, en, zh]) => `<button class="dtab ${activeDomain === c ? 'on' : ''}" data-d="${c}" ${counts[c] ? '' : 'disabled'} title="${en} · ${zh}"><span class="code">${c}</span>${zh}<span class="cnt">${counts[c] || 0}</span></button>`)).join('');
+  bar.querySelectorAll('.dtab').forEach((b) => b.addEventListener('click', () => {
+    activeDomain = b.dataset.d;
+    const pool = manifest.filter((t) => activeDomain === 'ALL' || domOf(t.task_id) === activeDomain);
+    const keep = pool.find((t) => t.task_id === taskSel.value);
+    renderDomainUI();
+    selectTask((keep || pool[0] || manifest[0]).task_id);
+  }));
+  const groups = DOMAINS.filter(([c]) => counts[c] && (activeDomain === 'ALL' || activeDomain === c));
+  taskSel.innerHTML = groups.map(([c, en, zh]) => `<optgroup label="${c} · ${en} · ${zh}">` +
+    manifest.filter((t) => domOf(t.task_id) === c).map((t) => `<option value="${t.task_id}">${t.task_id} [${t.architecture_class} · ${t.printable_verdict}]</option>`).join('') + '</optgroup>').join('');
+  if (currentTid) taskSel.value = currentTid;
+}
+async function selectTask(tid) {
+  if (activeDomain !== 'ALL' && domOf(tid) !== activeDomain) { activeDomain = domOf(tid); renderDomainUI(); }
+  taskSel.value = tid;
+  const url = new URL(location.href);
+  url.searchParams.set('task', tid);
+  url.hash = '';
+  history.replaceState(null, '', url.pathname + url.search);
+  try { await loadTask(tid); }
+  catch (err) { console.error(err); document.getElementById('taskDesc').textContent = `加载失败：${err.message}`; }
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = vp.clientWidth / Math.max(1, vp.clientHeight);
+  camera.updateProjectionMatrix();
+  renderer.setSize(vp.clientWidth, vp.clientHeight);
+});
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  if (playing && bundle && now - lastTick > 95) {
+    lastTick = now;
+    applyFrame(frameIdx + 1);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+(async () => {
+  const m = await (await fetch('./assembly_data/manifest.json')).json();
+  manifest = m.tasks || [];
+  const order = DOMAINS.map(([c]) => c);
+  manifest.sort((a, b) => (order.indexOf(domOf(a.task_id)) - order.indexOf(domOf(b.task_id))) || a.task_id.localeCompare(b.task_id));
+  const want = new URLSearchParams(location.search).get('task') || decodeURIComponent(location.hash.slice(1));
+  const first = manifest.find((t) => t.task_id === want) || manifest[0];
+  if (first && want && first.task_id === want) activeDomain = domOf(want);
+  renderDomainUI(first && first.task_id);
+  if (first) await selectTask(first.task_id);
+  animate(performance.now());
+})();
+</script>
+</body>
+</html>

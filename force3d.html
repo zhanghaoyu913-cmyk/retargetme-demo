@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RetargetMe — 3D 力域探索器 Force-Domain Explorer</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: #0c121d;
+    --panel2: #0f1724;
+    --line: rgba(148, 163, 184, 0.12);
+    --line2: rgba(148, 163, 184, 0.22);
+    --text: #e6edf7;
+    --muted: #8a9ab2;
+    --dim: #5b6a82;
+    --robot: #ef4444;
+    --tool: #10b981;
+    --table: #f59e0b;
+    --object: #38bdf8;
+    --com: #22d3ee;
+    --torque: #a78bfa;
+    --accent: #38bdf8;
+    --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif;
+    font-size: 13px; line-height: 1.5;
+    background:
+      radial-gradient(1200px 500px at 15% -10%, rgba(56, 189, 248, 0.07), transparent 60%),
+      radial-gradient(900px 420px at 95% -5%, rgba(16, 185, 129, 0.06), transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  a { color: inherit; }
+  button {
+    font: inherit; color: var(--text); background: #111a29; border: 1px solid var(--line2);
+    border-radius: 7px; padding: 6px 11px; cursor: pointer; transition: border-color .15s, background .15s, color .15s;
+    white-space: nowrap;
+  }
+  button:hover { border-color: rgba(56, 189, 248, 0.6); background: #142036; }
+  button.on { border-color: rgba(56, 189, 248, 0.75); background: rgba(56, 189, 248, 0.14); color: #d8f3ff; }
+  button.on::before { content: "●"; color: var(--accent); font-size: 8px; margin-right: 6px; vertical-align: 2px; }
+  .mono { font-family: var(--mono); }
+
+  /* ---------- header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 12px 24px; border-bottom: 1px solid var(--line);
+    background: rgba(7, 11, 18, 0.86); backdrop-filter: blur(10px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+    background: linear-gradient(135deg, rgba(56,189,248,.25), rgba(16,185,129,.25));
+    border: 1px solid rgba(56,189,248,.45); font-family: var(--mono); font-weight: 700; font-size: 13px; color: #c8f1ff;
+  }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand .sub { color: var(--muted); font-size: 11.5px; letter-spacing: .02em; }
+  nav.unav { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav.unav a {
+    text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 8px;
+    border: 1px solid transparent; color: var(--muted); white-space: nowrap;
+  }
+  nav.unav a:hover { color: var(--text); border-color: var(--line2); background: #111a29; }
+  nav.unav a.on { color: #fff; background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.45); }
+
+  /* ---------- force-domain tabs ---------- */
+  .dtabs { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: #334155 transparent; }
+  .dtab { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; }
+  .dtab:hover { color: var(--text); }
+  .dtab .code { font-family: var(--mono); font-weight: 800; color: #cfe9ff; }
+  .dtab .cnt { font-family: var(--mono); font-size: 11px; padding: 0 6px; border-radius: 999px; background: #1b2638; color: #b6c4d8; }
+  .dtab.on { color: #fff; border-color: rgba(56,189,248,.7); background: linear-gradient(180deg, rgba(56,189,248,.2), rgba(56,189,248,.06)); }
+  .dtab.on::before { content: none; }
+  .dtab.on .cnt { background: rgba(56,189,248,.3); color: #fff; }
+  .dtab:disabled { opacity: .4; cursor: default; }
+
+  main { max-width: 1680px; margin: 0 auto; padding: 16px 22px 60px; }
+
+  /* ---------- task pills ---------- */
+  .pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .pill {
+    flex: 0 0 auto; text-align: left; padding: 9px 12px; border-radius: 10px; min-width: 170px;
+    background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 5px;
+  }
+  .pill:hover { border-color: rgba(56,189,248,.45); background: #0f1828; }
+  .pill.active { border-color: rgba(56,189,248,.85); background: linear-gradient(180deg, rgba(56,189,248,.12), rgba(56,189,248,.03)); box-shadow: 0 0 0 1px rgba(56,189,248,.2), 0 8px 24px rgba(0,0,0,.35); }
+  .pill.active::before { content: none; }
+  .pill-top { display: flex; align-items: baseline; gap: 8px; }
+  .pill-code { font-family: var(--mono); font-weight: 700; font-size: 12.5px; color: #cfe9ff; }
+  .pill-name { font-size: 12.5px; font-weight: 600; }
+  .pill-row { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .chip {
+    font-size: 10.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line2);
+    color: #c4b5fd; background: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.35); white-space: nowrap;
+  }
+  .badge { font-family: var(--mono); font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 5px; letter-spacing: .03em; white-space: nowrap; }
+  .badge.fail { color: #fecaca; background: rgba(239,68,68,.16); border: 1px solid rgba(239,68,68,.45); }
+  .badge.pass { color: #bbf7d0; background: rgba(16,185,129,.16); border: 1px solid rgba(16,185,129,.45); }
+
+  /* ---------- task info ---------- */
+  .info {
+    margin-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;
+    padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+  }
+  .info-title { font-size: 15px; font-weight: 700; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .info-title .tid { font-family: var(--mono); font-size: 12px; color: var(--muted); font-weight: 500; }
+  .info-goal { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+  .info-objs { color: var(--dim); font-size: 11.5px; margin-top: 3px; font-family: var(--mono); }
+  .btn-video {
+    background: linear-gradient(135deg, rgba(118,185,0,.22), rgba(118,185,0,.08)); border-color: rgba(118,185,0,.55);
+    color: #d9f99d; font-weight: 600; padding: 9px 14px;
+  }
+  .btn-video:hover { border-color: #a3e635; background: rgba(118,185,0,.25); }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    margin-top: 12px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+  }
+  .tgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tlabel { font-size: 10.5px; color: var(--dim); letter-spacing: .08em; text-transform: uppercase; margin-right: 2px; font-family: var(--mono); }
+  .sep { width: 1px; align-self: stretch; background: var(--line); }
+  .slider { display: flex; align-items: center; gap: 8px; }
+  input[type=range] { accent-color: var(--accent); }
+  .slider input { width: 130px; }
+  .slider .val { font-family: var(--mono); font-size: 11.5px; color: #cfe9ff; min-width: 76px; }
+
+  /* ---------- viewports ---------- */
+  .stage { position: relative; margin-top: 12px; }
+  .vp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 1100px) { .vp-grid { grid-template-columns: 1fr; } }
+  .vp {
+    position: relative; height: 540px; border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--line); background: #070b12;
+  }
+  .vp.bare { box-shadow: inset 0 2px 0 rgba(239,68,68,.55); }
+  .vp.tool { box-shadow: inset 0 2px 0 rgba(16,185,129,.55); }
+  .vp-canvas { position: absolute; inset: 0; }
+  .vp-canvas canvas { display: block; width: 100%; height: 100%; outline: none; }
+  .vp-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .vp-head {
+    position: absolute; top: 10px; left: 10px; right: 10px; display: flex; align-items: center; gap: 8px;
+    pointer-events: none;
+  }
+  .vp-side { font-family: var(--mono); font-size: 10.5px; color: var(--dim); letter-spacing: .1em; }
+  .vp-title { font-weight: 700; font-size: 13.5px; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  .vp-meta { font-family: var(--mono); font-size: 10.5px; color: var(--dim); margin-left: auto; }
+  .vp-phase {
+    position: absolute; top: 38px; left: 10px; font-family: var(--mono); font-size: 10.5px; padding: 2px 8px; border-radius: 5px;
+    border: 1px solid var(--line2); background: rgba(7,11,18,.7); color: var(--muted); letter-spacing: .06em;
+  }
+  .vp-phase.exec { color: #bfdbfe; border-color: rgba(59,130,246,.6); background: rgba(59,130,246,.15); }
+  .vp-phase.release { color: #e9d5ff; border-color: rgba(168,85,247,.6); background: rgba(168,85,247,.15); }
+  .vp-hud {
+    position: absolute; left: 10px; bottom: 10px; padding: 8px 10px; border-radius: 9px;
+    background: rgba(7, 11, 18, 0.78); border: 1px solid var(--line); backdrop-filter: blur(6px);
+    font-family: var(--mono); font-size: 11px; display: grid; grid-template-columns: auto auto; column-gap: 12px; row-gap: 1px;
+    pointer-events: none; min-width: 210px;
+  }
+  .vp-hud .k { color: var(--dim); }
+  .vp-hud .v { color: #dbeafe; text-align: right; }
+  .vp-hud .v.hot { color: #fca5a5; }
+  .vp-legend {
+    position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 2px;
+    font-size: 10.5px; color: var(--muted); padding: 7px 9px; border-radius: 9px; background: rgba(7,11,18,.7);
+    border: 1px solid var(--line); pointer-events: none;
+  }
+  .lg { display: flex; align-items: center; gap: 6px; }
+  .lg i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+  .flabel {
+    position: absolute; left: 0; top: 0; font-family: var(--mono); font-size: 10.5px; line-height: 1.25;
+    padding: 2px 6px; border-radius: 5px; background: rgba(7,11,18,.82); border: 1px solid; white-space: nowrap;
+    transform-origin: 0 0; will-change: transform; display: none;
+  }
+  .flabel b { color: #fff; font-weight: 700; }
+  .flabel span { color: var(--muted); margin-left: 5px; }
+  .flabel.com { border-color: rgba(34,211,238,.7); }
+  .loading {
+    position: absolute; inset: 0; display: none; place-items: center; z-index: 5;
+    background: rgba(7,11,18,.72); backdrop-filter: blur(3px); border-radius: 14px;
+    font-family: var(--mono); color: #bae6fd; font-size: 12.5px; text-align: center; padding: 20px;
+  }
+  .loading.show { display: grid; }
+  .spinner { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(56,189,248,.2); border-top-color: var(--accent); animation: spin .8s linear infinite; margin: 0 auto 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- playback ---------- */
+  .playbar {
+    margin-top: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+    display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+  }
+  .pb-left, .pb-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn-play { width: 40px; height: 34px; padding: 0; font-size: 15px; }
+  .speed button { padding: 5px 9px; font-family: var(--mono); font-size: 11.5px; }
+  .speed button.on::before { content: none; }
+  .scrub { position: relative; padding-top: 10px; }
+  .scrub input { width: 100%; margin: 0; }
+  .ticks { position: absolute; left: 0; right: 0; top: 0; height: 10px; pointer-events: none; }
+  .tick { position: absolute; top: 0; width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; transform: translateX(-5px); }
+  .tick.bare { border-top: 8px solid var(--robot); }
+  .tick.tool { border-top: 8px solid var(--tool); }
+  #phaseStrip { display: block; width: 100%; height: 10px; margin-top: 4px; border-radius: 3px; }
+  .pb-time { font-family: var(--mono); font-size: 12px; color: #cfe9ff; min-width: 140px; text-align: right; }
+  .phase-legend { display: flex; gap: 10px; font-size: 10.5px; color: var(--dim); margin-top: 3px; font-family: var(--mono); }
+  .phase-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+  /* ---------- panels ---------- */
+  .panels { margin-top: 12px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; }
+  @media (max-width: 1100px) { .panels { grid-template-columns: 1fr; } }
+  .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
+  .panel.full { grid-column: 1 / -1; }
+  .ph {
+    padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .ph h3 { margin: 0; font-size: 13.5px; font-weight: 700; }
+  .ph h3 small { font-weight: 500; color: var(--dim); font-family: var(--mono); font-size: 11px; margin-left: 6px; }
+  .pb { padding: 12px 14px; }
+  .chart-wrap { position: relative; height: 250px; }
+  #chart { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .clegend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+  .clegend .lg i { width: 18px; }
+  .clegend .dash { background: repeating-linear-gradient(90deg, var(--table) 0 5px, transparent 5px 8px); height: 2px; }
+  .clegend .dot { background: repeating-linear-gradient(90deg, #c4b5fd 0 2px, transparent 2px 5px); height: 2px; }
+
+  table.mt { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .mt th, .mt td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+  .mt th:first-child, .mt td:first-child { text-align: left; }
+  .mt th { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .02em; background: var(--panel2); }
+  .mt td { font-family: var(--mono); }
+  .mt td:first-child { font-family: inherit; color: #cbd5e1; }
+  .mt td:first-child small { display: block; color: var(--dim); font-family: var(--mono); font-size: 10.5px; }
+  .mt tr:hover td { background: rgba(56,189,248,.04); }
+  .mt .cb { color: #fca5a5; }
+  .mt .ct { color: #6ee7b7; }
+  .mt .ch { color: #c4b5fd; }
+  .delta { font-size: 11px; color: var(--muted); }
+  .delta.up { color: #fdba74; }
+  .delta.down { color: #7dd3fc; }
+  .bar { position: relative; height: 3px; background: rgba(148,163,184,.1); border-radius: 2px; margin-top: 3px; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; }
+
+  .decl { display: grid; gap: 8px; margin-bottom: 12px; }
+  .decl .box { border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; background: var(--panel2); font-size: 12.5px; }
+  .decl .box b { display: block; font-size: 10.5px; color: var(--dim); font-family: var(--mono); letter-spacing: .08em; font-weight: 600; margin-bottom: 2px; }
+  .prov { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .prov li {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 11px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--panel2);
+  }
+  .prov li.assumed { border-color: rgba(245,158,11,.4); background: linear-gradient(90deg, rgba(245,158,11,.09), rgba(245,158,11,.02)); }
+  .prov li.backed { border-left: 2px solid rgba(16,185,129,.7); }
+  .prov .pk { font-family: var(--mono); font-size: 12px; color: #e2e8f0; }
+  .prov .pv { font-family: var(--mono); font-size: 12px; color: #7dd3fc; margin-left: 8px; }
+  .prov .ps { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); }
+  .ptag { font-size: 10.5px; font-weight: 700; padding: 1px 8px; border-radius: 5px; align-self: start; white-space: nowrap; }
+  .ptag.backed { color: #a7f3d0; background: rgba(16,185,129,.14); border: 1px solid rgba(16,185,129,.45); }
+  .ptag.assumed { color: #fde68a; background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.5); }
+  .ptag.unk { color: var(--muted); border: 1px solid var(--line2); }
+  .verdicts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  @media (max-width: 700px) { .verdicts { grid-template-columns: 1fr; } }
+  .vbox { border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; background: var(--panel2); font-size: 11.5px; }
+  .vbox h4 { margin: 0 0 4px; font-size: 12px; display: flex; gap: 8px; align-items: center; }
+  .vbox ul { margin: 4px 0 0; padding-left: 16px; color: var(--muted); max-height: 130px; overflow: auto; }
+  .vbox .metric { font-family: var(--mono); font-size: 11px; color: #cbd5e1; word-break: break-word; }
+  .hand-src { margin-top: 8px; font-size: 11px; color: var(--dim); }
+
+  /* ---------- modal ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 100; display: none; place-items: center; padding: 24px;
+    background: rgba(2, 5, 10, 0.82); backdrop-filter: blur(6px);
+  }
+  .modal.open { display: grid; }
+  .modal-card { width: min(1280px, 96vw); border-radius: 14px; overflow: hidden; border: 1px solid var(--line2); background: #05080d; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  .modal-card video { display: block; width: 100%; max-height: 74vh; background: #000; }
+  .modal-foot { padding: 8px 14px; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .modal-foot a { color: #7dd3fc; }
+  .kbd { font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
+  .err { color: #fca5a5; }
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">F³</div>
+    <div>
+      <h1>3D 力域探索器 · Force-Domain Explorer</h1>
+      <div class="sub">MuJoCo 逐帧接触力 · COM 净力旋量 · 裸 Robotiq 2F-85 vs 被动工具 · 实测力域反推</div>
+    </div>
+  </div>
+  <nav class="unav">
+    <a href="real_tasks.html">Real-Mesh Benchmark · 真实网格基准</a>
+    <a href="assembly.html">3D Assembly · 装配与打印</a>
+    <a href="force3d.html" class="on">3D Force Domains · 三维力域</a>
+    <a href="workflow.html">Workflow · 工作流</a>
+  </nav>
+</header>
+
+<main>
+  <div class="dtabs" id="domTabs" role="tablist" aria-label="力域"></div>
+  <div class="pills" id="pills"></div>
+
+  <section class="info" id="info">
+    <div>
+      <div class="info-title"><span id="infoTitle">加载中…</span><span class="tid" id="infoTid"></span><span id="infoConv" class="pill-row"></span></div>
+      <div class="info-goal" id="infoGoal"></div>
+      <div class="info-objs" id="infoObjs"></div>
+    </div>
+    <button class="btn-video" id="btnVideo">▶ 播放 Omniverse RTX 对比视频</button>
+  </section>
+
+  <section class="toolbar">
+    <div class="tgroup">
+      <span class="tlabel">Camera</span>
+      <button data-preset="iso">3/4 等轴</button>
+      <button data-preset="front">正视</button>
+      <button data-preset="top">俯视</button>
+      <button data-preset="com">特写质心</button>
+    </div>
+    <div class="sep"></div>
+    <div class="tgroup">
+      <span class="tlabel">View</span>
+      <button class="on" data-opt="sync" title="左右视口相机联动">同步相机 Sync</button>
+      <button class="on" data-opt="ghost" title="机械臂/夹爪半透明 (opacity 0.22)">透明夹爪 Ghost</button>
+      <button class="on" data-opt="table" title="显示桌面/支撑接触">桌面接触 Table</button>
+      <button class="on" data-opt="wrench" title="质心净力 + 净力矩">COM 净力旋量</button>
+      <button class="on" data-opt="labels" title="Top-4 接触力浮动标签">力标签</button>
+      <button class="on" data-opt="xray" title="力箭头始终置顶显示，不被网格遮挡">X-Ray 箭头</button>
+    </div>
+    <div class="sep"></div>
+    <div class="slider">
+      <span class="tlabel">Force Scale</span>
+      <input type="range" id="scale" min="1" max="12" step="0.5" value="4" />
+      <span class="val" id="scaleVal">4.0 mm/N</span>
+    </div>
+  </section>
+
+  <div class="stage">
+    <div class="vp-grid">
+      <div class="vp bare" id="vpL">
+        <div class="vp-canvas"></div>
+        <div class="vp-labels"></div>
+        <div class="vp-head">
+          <span class="vp-side">A · BARE</span>
+          <span class="vp-title">裸夹爪 Robotiq 2F-85</span>
+          <span class="badge fail" data-k="verdict">FAIL</span>
+          <span class="vp-meta" data-k="meta"></span>
+        </div>
+        <div class="vp-phase" data-k="phase">—</div>
+        <div class="vp-hud" data-k="hud"></div>
+        <div class="vp-legend">
+          <div class="lg"><i style="background:var(--robot)"></i>robot 夹爪接触</div>
+          <div class="lg"><i style="background:var(--table)"></i>table 桌面支撑</div>
+          <div class="lg"><i style="background:var(--object)"></i>object 物-物接触</div>
+          <div class="lg"><i style="background:var(--com)"></i>ΣF 质心净力</div>
+          <div class="lg"><i style="background:var(--torque)"></i>Στ 净力矩环</div>
+        </div>
+      </div>
+      <div class="vp tool" id="vpR">
+        <div class="vp-canvas"></div>
+        <div class="vp-labels"></div>
+        <div class="vp-head">
+          <span class="vp-side">B · TOOL</span>
+          <span class="vp-title">被动工具 Designed Passive Tool</span>
+          <span class="badge pass" data-k="verdict">PASS</span>
+          <span class="vp-meta" data-k="meta"></span>
+        </div>
+        <div class="vp-phase" data-k="phase">—</div>
+        <div class="vp-hud" data-k="hud"></div>
+        <div class="vp-legend">
+          <div class="lg"><i style="background:var(--tool)"></i>tool 工具接触</div>
+          <div class="lg"><i style="background:var(--robot)"></i>robot 夹爪接触</div>
+          <div class="lg"><i style="background:var(--table)"></i>table 桌面支撑</div>
+          <div class="lg"><i style="background:var(--object)"></i>object 物-物接触</div>
+          <div class="lg"><i style="background:var(--com)"></i>ΣF / <span style="color:var(--torque)">Στ</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="loading" id="loading"><div><div class="spinner"></div><div id="loadingMsg">加载力域数据…</div></div></div>
+  </div>
+
+  <section class="playbar">
+    <div class="pb-left">
+      <button class="btn-play" id="btnPlay" title="Space">▶</button>
+      <div class="speed" id="speed">
+        <button data-speed="0.25">0.25x</button><button data-speed="0.5">0.5x</button><button data-speed="1" class="on">1x</button>
+      </div>
+      <button id="btnPeak" title="在裸夹爪 / 工具峰值之间切换">⚑ 跳至峰值力</button>
+    </div>
+    <div>
+      <div class="scrub">
+        <div class="ticks" id="ticks"></div>
+        <input type="range" id="scrubber" min="0" max="1000" step="1" value="0" />
+      </div>
+      <canvas id="phaseStrip"></canvas>
+      <div class="phase-legend">
+        <span>上行 = 裸夹爪 · 下行 = 工具</span>
+        <span><i style="background:#334155"></i>start</span>
+        <span><i style="background:#3b82f6"></i>exec 执行</span>
+        <span><i style="background:#a855f7"></i>release 释放</span>
+        <span><span style="color:var(--robot)">▼</span>/<span style="color:var(--tool)">▼</span> 峰值力时刻</span>
+      </div>
+    </div>
+    <div class="pb-right">
+      <div class="pb-time" id="pbTime">t = 0.000 s</div>
+    </div>
+  </section>
+
+  <section class="panels">
+    <div class="panel full">
+      <div class="ph">
+        <h3>实时力域遥测 · 峰值区域接触力时序 <small>peak_reg_n (N) vs t (s) · 点击/拖动定位</small></h3>
+        <div class="clegend">
+          <span class="lg"><i style="background:var(--robot)"></i>裸夹爪 Bare</span>
+          <span class="lg"><i style="background:var(--tool)"></i>被动工具 Tool</span>
+          <span class="lg"><i class="dash"></i><span id="limLegend">声明限值</span></span>
+          <span class="lg"><i class="dot"></i>人手表达 最大单点力</span>
+        </div>
+      </div>
+      <div class="pb"><div class="chart-wrap"><canvas id="chart"></canvas></div></div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><h3>实测 3D 力域指标对比 <small>empirical refinement</small></h3><span class="kbd" id="framesInfo"></span></div>
+      <div class="pb">
+        <table class="mt" id="metrics"></table>
+        <div class="hand-src" id="handSrc"></div>
+        <div class="verdicts" id="verdicts"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph"><h3>声明 ForceNeed 溯源 <small>declared provenance</small></h3><span class="kbd" id="provCount"></span></div>
+      <div class="pb">
+        <div class="decl" id="decl"></div>
+        <ul class="prov" id="prov"></ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="kbd" style="margin-top:14px;">快捷键：Space 播放/暂停 · ← / → 单帧步进 · P 跳至峰值 · 左键旋转 / 右键平移 / 滚轮缩放（MuJoCo Z-up 世界坐标）</div>
+</main>
+
+<div class="modal" id="videoModal">
+  <div class="modal-card">
+    <div class="modal-head"><div>Omniverse RTX 对比视频 · <span id="vmTitle" class="mono"></span></div><button id="vmClose">✕ 关闭</button></div>
+    <video id="vmVideo" controls playsinline loop></video>
+    <div class="modal-foot"><span>左：裸 Robotiq 2F-85（真实接触失败） · 右：被动工具（通过 runout GPU 闸门）</span><a id="vmOpen" href="#" target="_blank" rel="noopener">新窗口打开 ↗</a></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './vendor/OrbitControls.js';
+
+/* ======================= constants ======================= */
+const SRC_COLORS = { robot: 0xef4444, tool: 0x10b981, table: 0xf59e0b, object: 0x38bdf8 };
+const SRC_CSS = { robot: '#ef4444', tool: '#10b981', table: '#f59e0b', object: '#38bdf8' };
+const COM_COLOR = 0x22d3ee, TORQUE_COLOR = 0xa78bfa;
+const PHASE_COLORS = { start: '#334155', exec: '#3b82f6', release: '#a855f7' };
+const CONV_ZH = { impedance: '阻抗', access: '可达', limit: '限力', channels: '通道', sensing: '感知', distribution: '分布', friction: '摩擦', magnitude: '幅值' };
+const TASK_ZH = {
+  I01: '瓷茶壶平稳转移', C02: '喷壶托举按压', S01: '挤瓶定量施力', L02: '薄壳充电器拔出',
+  A02: '宽沿瓷碗转移', M01: '水龙头纯力偶旋转', D04: '薄壁罐盖拧松'
+};
+const Y_AXIS = new THREE.Vector3(0, 1, 0), Z_AXIS = new THREE.Vector3(0, 0, 1);
+const MAX_ARROWS = 96, TOP_LABELS = 4;
+
+/* ======================= state ======================= */
+const S = {
+  manifest: [], cache: new Map(), item: null, data: null, prep: null,
+  T: 0, tmin: 0, dur: 1, playing: false, speed: 1, master: 'L', peakToggle: 0,
+  sync: true, ghost: true, table: true, wrench: true, labels: true, xray: true, scale: 4,
+  limit: null, hand: null, loadToken: 0
+};
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v) => (typeof v === 'number' && isFinite(v));
+const f1 = (v) => num(v) ? v.toFixed(1) : '—';
+const f2 = (v) => num(v) ? v.toFixed(2) : '—';
+const f3 = (v) => num(v) ? v.toFixed(3) : '—';
+const norm3 = (a) => (Array.isArray(a) && a.length >= 3) ? Math.hypot(a[0], a[1], a[2]) : NaN;
+const fmtNum = (v) => !num(v) ? '—' : (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(3));
+
+/* ======================= geometry helpers ======================= */
+function makeGeometry(g, meshes, cache) {
+  const s = g.size || [];
+  switch (g.type) {
+    case 'mesh': {
+      if (!g.mesh || !meshes || !meshes[g.mesh]) return null;
+      if (cache[g.mesh]) return cache[g.mesh];
+      const m = meshes[g.mesh];
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(m.v, 3));
+      if (m.f && m.f.length) geo.setIndex(m.f);
+      geo.computeVertexNormals();
+      geo.computeBoundingSphere();
+      cache[g.mesh] = geo;
+      return geo;
+    }
+    case 'box':
+      return new THREE.BoxGeometry(2 * (s[0] || 0.005), 2 * (s[1] || 0.005), 2 * (s[2] || 0.005));
+    case 'cylinder': {
+      const r = s[0] || 0.005, hl = s[1] || 0.005;
+      const geo = new THREE.CylinderGeometry(r, r, 2 * hl, 24);
+      geo.rotateX(Math.PI / 2);
+      return geo;
+    }
+    case 'capsule': {
+      const r = s[0] || 0.005, hl = s[1] || 0.005;
+      const geo = THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(r, 2 * hl, 8, 16) : new THREE.CylinderGeometry(r, r, 2 * hl + 2 * r, 16);
+      geo.rotateX(Math.PI / 2);
+      return geo;
+    }
+    case 'sphere':
+      return new THREE.SphereGeometry(s[0] || 0.005, 20, 16);
+    case 'ellipsoid': {
+      const geo = new THREE.SphereGeometry(1, 20, 16);
+      geo.scale(s[0] || 0.005, s[1] || s[0] || 0.005, s[2] || s[0] || 0.005);
+      return geo;
+    }
+    default:
+      return null;
+  }
+}
+
+function makeMaterial(g) {
+  const rgba = g.rgba || [0.7, 0.7, 0.7, 1];
+  const color = new THREE.Color();
+  color.setRGB(rgba[0], rgba[1], rgba[2], THREE.SRGBColorSpace);
+  const a = rgba[3] == null ? 1 : rgba[3];
+  const style = {
+    robot: { metalness: 0.55, roughness: 0.36 },
+    tool: { metalness: 0.12, roughness: 0.42 },
+    table: { metalness: 0.0, roughness: 0.88 },
+    object: { metalness: 0.04, roughness: 0.38 }
+  }[g.kind] || { metalness: 0.1, roughness: 0.5 };
+  const mat = new THREE.MeshStandardMaterial({
+    color, metalness: style.metalness, roughness: style.roughness,
+    transparent: a < 0.999, opacity: a, depthWrite: a >= 0.999,
+    side: g.type === 'mesh' ? THREE.DoubleSide : THREE.FrontSide
+  });
+  if (g.kind === 'tool') { mat.emissive = color.clone(); mat.emissiveIntensity = 0.06; }
+  return mat;
+}
+
+const UNIT_SHAFT = new THREE.CylinderGeometry(1, 1, 1, 14, 1, false); UNIT_SHAFT.translate(0, 0.5, 0);
+const UNIT_CONE = new THREE.ConeGeometry(1, 1, 22, 1); UNIT_CONE.translate(0, 0.5, 0);
+const UNIT_RING = new THREE.RingGeometry(0.62, 1, 48);
+const UNIT_HALO = new THREE.CircleGeometry(1, 48);
+const UNIT_SPHERE = new THREE.SphereGeometry(1, 20, 14);
+
+/* ======================= viewport ======================= */
+class Viewport {
+  constructor(el, key) {
+    this.el = el; this.key = key;
+    this.wrap = $('.vp-canvas', el);
+    this.labelLayer = $('.vp-labels', el);
+    this.hud = $('[data-k=hud]', el);
+    this.phaseEl = $('[data-k=phase]', el);
+    this.verdictEl = $('[data-k=verdict]', el);
+    this.metaEl = $('[data-k=meta]', el);
+
+    const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    if ('outputColorSpace' in r) r.outputColorSpace = THREE.SRGBColorSpace; else r.outputEncoding = THREE.sRGBEncoding;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = 1.05;
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.setClearColor(0x070b12, 1);
+    this.wrap.appendChild(r.domElement);
+
+    this.scene = new THREE.Scene();
+    this.scene.fog = new THREE.Fog(0x070b12, 2.2, 6.5);
+
+    this.camera = new THREE.PerspectiveCamera(36, 1, 0.004, 60);
+    this.camera.up.set(0, 0, 1);               // MuJoCo Z-up — must precede OrbitControls
+    this.camera.position.set(0.7, -0.8, 0.6);
+    this.controls = new OrbitControls(this.camera, r.domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.09;
+    this.controls.screenSpacePanning = true;
+    this.controls.minDistance = 0.02;
+    this.controls.maxDistance = 8;
+    this.controls.addEventListener('start', () => { S.master = key; });
+
+    // studio lighting
+    this.scene.add(new THREE.HemisphereLight(0xdde8ff, 0x0b0f17, 0.65));
+    const keyL = this.keyLight = new THREE.DirectionalLight(0xffffff, 2.3);
+    keyL.castShadow = true;
+    keyL.shadow.mapSize.set(2048, 2048);
+    keyL.shadow.bias = -0.0004;
+    keyL.shadow.normalBias = 0.002;
+    this.scene.add(keyL, keyL.target);
+    const fill = this.fillLight = new THREE.DirectionalLight(0x9fb7ff, 0.65);
+    const rim = this.rimLight = new THREE.DirectionalLight(0x7dd3fc, 1.15);
+    this.scene.add(fill, fill.target, rim, rim.target);
+
+    // XY workbench grid at z=0
+    const grid = new THREE.GridHelper(1.6, 64, 0x2a3a57, 0x141e30);
+    grid.rotation.x = Math.PI / 2;
+    const gm = Array.isArray(grid.material) ? grid.material : [grid.material];
+    gm.forEach((m) => { m.transparent = true; m.opacity = 0.55; m.depthWrite = false; });
+    this.scene.add(grid);
+    const axes = new THREE.AxesHelper(0.06);
+    axes.material.depthTest = false; axes.renderOrder = 2;
+    this.scene.add(axes);
+
+    this.content = new THREE.Group(); this.scene.add(this.content);
+    this.fx = new THREE.Group(); this.scene.add(this.fx);
+
+    // per-source arrow materials
+    this.mats = {};
+    for (const [src, hex] of Object.entries(SRC_COLORS)) this.mats[src] = this.makeArrowMats(hex);
+    this.mats.com = this.makeArrowMats(COM_COLOR);
+    this.arrows = [];
+    this.labels = [];
+    this.anchors = [];
+    this.buildWrench();
+
+    this.bodyGroups = new Map();
+    this.defaultPose = new Map();
+    this.robotMats = [];
+    this.objectMeshes = [];
+    this.focus = { c: new THREE.Vector3(0, 0, 0.1), r: 0.15 };
+    this.curFrame = null;
+    this.tween = null;
+
+    this.ro = new ResizeObserver(() => this.resize());
+    this.ro.observe(this.wrap);
+    this.resize();
+  }
+
+  makeArrowMats(hex) {
+    const c = new THREE.Color(hex);
+    return {
+      solid: new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.45, metalness: 0.15, roughness: 0.32, transparent: true, opacity: 0.97, depthTest: !S.xray }),
+      ring: new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: !S.xray, side: THREE.DoubleSide }),
+      halo: new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: !S.xray, side: THREE.DoubleSide })
+    };
+  }
+
+  setXray(on) {
+    for (const m of Object.values(this.mats)) for (const mm of Object.values(m)) { mm.depthTest = !on; mm.needsUpdate = true; }
+    for (const m of [this.torqueMat, this.comCoreMat]) { m.depthTest = !on; m.needsUpdate = true; }
+  }
+
+  makeArrow() {
+    const m = this.mats.object;
+    const root = new THREE.Group();
+    const shaft = new THREE.Mesh(UNIT_SHAFT, m.solid);
+    const cone = new THREE.Mesh(UNIT_CONE, m.solid);
+    shaft.renderOrder = cone.renderOrder = 12;
+    root.add(shaft, cone);
+    const ringG = new THREE.Group();
+    const ring = new THREE.Mesh(UNIT_RING, m.ring);
+    const halo = new THREE.Mesh(UNIT_HALO, m.halo);
+    ring.renderOrder = 11; halo.renderOrder = 10;
+    ringG.add(halo, ring);
+    this.fx.add(root, ringG);
+    const A = { root, shaft, cone, ringG, ring, halo, base: 0.005, phase: Math.random() * 6.28 };
+    root.visible = ringG.visible = false;
+    return A;
+  }
+
+  buildWrench() {
+    const g = this.wrenchG = new THREE.Group();
+    this.comCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: !S.xray, transparent: true });
+    const core = new THREE.Mesh(UNIT_SPHERE, this.comCoreMat); core.scale.setScalar(0.0035); core.renderOrder = 14;
+    const shell = new THREE.Mesh(UNIT_SPHERE, this.mats.com.halo); shell.scale.setScalar(0.009); shell.renderOrder = 13;
+    g.add(core, shell);
+    // net force arrow (tail at COM)
+    this.netRoot = new THREE.Group();
+    this.netShaft = new THREE.Mesh(UNIT_SHAFT, this.mats.com.solid);
+    this.netCone = new THREE.Mesh(UNIT_CONE, this.mats.com.solid);
+    this.netShaft.renderOrder = this.netCone.renderOrder = 13;
+    this.netRoot.add(this.netShaft, this.netCone);
+    g.add(this.netRoot);
+    // torque ring (arc + arrowhead), normal = tau axis
+    this.torqueMat = new THREE.MeshStandardMaterial({ color: TORQUE_COLOR, emissive: TORQUE_COLOR, emissiveIntensity: 0.55, roughness: 0.3, metalness: 0.1, transparent: true, opacity: 0.92, depthTest: !S.xray });
+    this.torqueG = new THREE.Group();
+    const arcLen = Math.PI * 1.55;
+    const torus = new THREE.Mesh(new THREE.TorusGeometry(1, 0.055, 10, 64, arcLen), this.torqueMat);
+    torus.renderOrder = 13;
+    const head = new THREE.Mesh(UNIT_CONE, this.torqueMat);
+    head.renderOrder = 13;
+    head.scale.set(0.16, 0.38, 0.16);
+    head.position.set(Math.cos(arcLen), Math.sin(arcLen), 0);
+    head.quaternion.setFromUnitVectors(Y_AXIS, new THREE.Vector3(-Math.sin(arcLen), Math.cos(arcLen), 0));
+    this.torqueG.add(torus, head);
+    g.add(this.torqueG);
+    g.visible = false;
+    this.fx.add(g);
+  }
+
+  clear() {
+    const disposed = new Set();
+    this.content.traverse((o) => {
+      if (o.isMesh) {
+        if (!disposed.has(o.geometry)) { o.geometry.dispose(); disposed.add(o.geometry); }
+        o.material.dispose();
+      }
+    });
+    this.scene.remove(this.content);
+    this.content = new THREE.Group();
+    this.scene.add(this.content);
+    this.bodyGroups.clear(); this.defaultPose.clear();
+    this.robotMats = []; this.objectMeshes = [];
+  }
+
+  build(side, prep) {
+    this.clear();
+    const sc = (side && side.scene) || { meshes: {}, geoms: [], bodies: {} };
+    const cache = {};
+    for (const g of sc.geoms || []) {
+      const bid = String(g.body);
+      let grp = this.bodyGroups.get(bid);
+      if (!grp) { grp = new THREE.Group(); grp.name = 'body_' + bid; this.content.add(grp); this.bodyGroups.set(bid, grp); }
+      const geo = makeGeometry(g, sc.meshes, cache);
+      if (!geo) continue;
+      const mat = makeMaterial(g);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.fromArray(g.pos || [0, 0, 0]);
+      const q = g.quat || [1, 0, 0, 0];
+      mesh.quaternion.set(q[1], q[2], q[3], q[0]);   // MuJoCo [w,x,y,z] -> three (x,y,z,w)
+      mesh.castShadow = g.kind !== 'table';
+      mesh.receiveShadow = true;
+      mesh.userData.kind = g.kind;
+      grp.add(mesh);
+      if (g.kind === 'robot') this.robotMats.push({ mat, opacity: mat.opacity, transparent: mat.transparent, depthWrite: mat.depthWrite });
+      if (g.kind === 'object') this.objectMeshes.push(mesh);
+    }
+    // default pose per body = first frame that mentions it
+    for (const fr of prep.frames) {
+      if (!fr.poses) continue;
+      for (const bid of Object.keys(fr.poses)) if (!this.defaultPose.has(bid)) this.defaultPose.set(bid, fr.poses[bid]);
+      if (this.defaultPose.size >= this.bodyGroups.size) break;
+    }
+    this.applyGhost();
+    if (prep.frames.length) this.applyPoses(prep.frames[0]);
+    this.content.updateMatrixWorld(true);
+    this.computeFocus();
+    this.curFrame = null;
+  }
+
+  computeFocus() {
+    const box = new THREE.Box3();
+    if (this.objectMeshes.length) this.objectMeshes.forEach((m) => box.expandByObject(m));
+    else this.content.traverse((o) => { if (o.isMesh && o.userData.kind !== 'table') box.expandByObject(o); });
+    if (box.isEmpty()) box.setFromCenterAndSize(new THREE.Vector3(0, 0, 0.1), new THREE.Vector3(0.2, 0.2, 0.2));
+    const c = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+    const r = THREE.MathUtils.clamp(Math.max(size.x, size.y, size.z) * 0.5, 0.035, 0.6);
+    this.focus = { c, r };
+    // fit lights to scene
+    const k = Math.max(r * 9, 0.9);
+    this.keyLight.position.copy(c).add(new THREE.Vector3(0.55, -0.45, 1.0).multiplyScalar(k));
+    this.keyLight.target.position.copy(c);
+    const sc = this.keyLight.shadow.camera, ext = Math.max(r * 4, 0.35);
+    sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 0.05; sc.far = k * 3;
+    sc.updateProjectionMatrix();
+    this.fillLight.position.copy(c).add(new THREE.Vector3(-1.2, -0.6, 0.6).multiplyScalar(k));
+    this.fillLight.target.position.copy(c);
+    this.rimLight.position.copy(c).add(new THREE.Vector3(-0.3, 1.3, 0.9).multiplyScalar(k));
+    this.rimLight.target.position.copy(c);
+  }
+
+  applyGhost() {
+    for (const r of this.robotMats) {
+      if (S.ghost) { r.mat.transparent = true; r.mat.opacity = Math.min(r.opacity, 0.22); r.mat.depthWrite = false; }
+      else { r.mat.transparent = r.transparent; r.mat.opacity = r.opacity; r.mat.depthWrite = r.depthWrite; }
+      r.mat.needsUpdate = true;
+    }
+  }
+
+  applyPoses(fr) {
+    for (const [bid, grp] of this.bodyGroups) {
+      const p = (fr.poses && fr.poses[bid]) || this.defaultPose.get(bid);
+      if (p) { grp.position.set(p[0], p[1], p[2]); grp.quaternion.set(p[4], p[5], p[6], p[3]); }
+    }
+  }
+
+  setFrame(fr) {
+    this.curFrame = fr;
+    if (!fr) { this.arrows.forEach((A) => { A.root.visible = A.ringG.visible = false; }); this.wrenchG.visible = false; this.anchors = []; return; }
+    this.applyPoses(fr);
+    this.setContacts(fr);
+    this.setWrench(fr);
+  }
+
+  setContacts(fr) {
+    const cs = (fr.contacts || []).filter((c) => c && Array.isArray(c.pos) && Array.isArray(c.f) && (S.table || c.src !== 'table') && (c.mag || 0) > 0.02);
+    cs.sort((a, b) => b.mag - a.mag);
+    const n = Math.min(cs.length, MAX_ARROWS);
+    while (this.arrows.length < n) this.arrows.push(this.makeArrow());
+    const s = S.scale / 1000;
+    const dir = new THREE.Vector3(), pos = new THREE.Vector3();
+    for (let i = 0; i < this.arrows.length; i++) {
+      const A = this.arrows[i];
+      if (i >= n) { A.root.visible = A.ringG.visible = false; continue; }
+      const c = cs[i];
+      dir.set(c.f[0], c.f[1], c.f[2]);
+      const fl = dir.length();
+      if (fl < 1e-9) { A.root.visible = A.ringG.visible = false; continue; }
+      dir.divideScalar(fl);
+      const mag = c.mag || fl;
+      const m = this.mats[c.src] || this.mats.object;
+      A.shaft.material = A.cone.material = m.solid; A.ring.material = m.ring; A.halo.material = m.halo;
+      const L = Math.max(0.012, mag * s);
+      const coneLen = Math.min(0.45 * L, 0.011 + 0.00045 * mag);
+      const coneR = coneLen * 0.42;
+      const shaftR = 0.0017 + Math.min(0.0035, mag * 0.00007);
+      pos.fromArray(c.pos);
+      // tip at contact point, arrow pointing along c.f
+      A.root.position.copy(pos).addScaledVector(dir, -L);
+      A.root.quaternion.setFromUnitVectors(Y_AXIS, dir);
+      A.shaft.scale.set(shaftR, Math.max(1e-4, L - coneLen), shaftR);
+      A.cone.position.set(0, L - coneLen, 0);
+      A.cone.scale.set(coneR, coneLen, coneR);
+      A.ringG.position.copy(pos);
+      A.ringG.quaternion.setFromUnitVectors(Z_AXIS, dir);
+      A.base = 0.0035 + Math.sqrt(mag) * 0.0021;
+      A.root.visible = A.ringG.visible = true;
+    }
+    this.anchors = S.labels ? cs.slice(0, TOP_LABELS).map((c) => ({ p: new THREE.Vector3().fromArray(c.pos), c })) : [];
+  }
+
+  setWrench(fr) {
+    const ok = S.wrench && Array.isArray(fr.com);
+    this.wrenchG.visible = ok;
+    this.comAnchor = null;
+    if (!ok) return;
+    this.wrenchG.position.fromArray(fr.com);
+    const s = S.scale / 1000;
+    const F = new THREE.Vector3().fromArray(fr.f_net || [0, 0, 0]);
+    const fm = F.length();
+    if (fm > 0.05) {
+      const dir = F.clone().divideScalar(fm);
+      const L = Math.max(0.014, fm * s);
+      const coneLen = Math.min(0.45 * L, 0.012 + 0.0004 * fm);
+      this.netRoot.visible = true;
+      this.netRoot.quaternion.setFromUnitVectors(Y_AXIS, dir);
+      this.netShaft.scale.set(0.0022, Math.max(1e-4, L - coneLen), 0.0022);
+      this.netCone.position.set(0, L - coneLen, 0);
+      this.netCone.scale.set(coneLen * 0.42, coneLen, coneLen * 0.42);
+    } else this.netRoot.visible = false;
+    const Tq = new THREE.Vector3().fromArray(fr.tau_net || [0, 0, 0]);
+    const tm = Tq.length();
+    if (tm > 0.003) {
+      this.torqueG.visible = true;
+      this.torqueG.quaternion.setFromUnitVectors(Z_AXIS, Tq.divideScalar(tm));
+      this.torqueG.scale.setScalar(0.018 + Math.min(0.09, tm * 0.045 * (S.scale / 4)));
+    } else this.torqueG.visible = false;
+    this.comAnchor = { p: new THREE.Vector3().fromArray(fr.com), fm, tm };
+  }
+
+  flyTo(pos, target, ms = 650) {
+    this.tween = { p0: this.camera.position.clone(), t0: this.controls.target.clone(), p1: pos.clone(), t1: target.clone(), start: performance.now(), ms };
+  }
+
+  preset(name, comPoint) {
+    const { c, r } = this.focus;
+    let target = c.clone(), dir, dist;
+    if (name === 'front') { dir = new THREE.Vector3(0, -1, 0.14); dist = r * 4.6; }
+    else if (name === 'top') { dir = new THREE.Vector3(0.0, -0.1, 1); dist = r * 5.0; }
+    else if (name === 'com') { dir = new THREE.Vector3(0.9, -1.05, 0.7); dist = r * 2.3; if (comPoint) target = comPoint.clone(); }
+    else { dir = new THREE.Vector3(0.9, -1.15, 0.78); dist = r * 4.4; }
+    dist = Math.max(dist, 0.16);
+    const pos = target.clone().addScaledVector(dir.normalize(), dist);
+    this.flyTo(pos, target);
+  }
+
+  syncFrom(m) {
+    this.tween = null;
+    this.camera.position.copy(m.camera.position);
+    this.controls.target.copy(m.controls.target);
+    this.camera.lookAt(this.controls.target);
+  }
+
+  tick(now, updateControls) {
+    if (this.tween) {
+      const tw = this.tween;
+      const k = THREE.MathUtils.clamp((now - tw.start) / tw.ms, 0, 1);
+      const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      this.camera.position.lerpVectors(tw.p0, tw.p1, e);
+      this.controls.target.lerpVectors(tw.t0, tw.t1, e);
+      if (k >= 1) this.tween = null;
+    }
+    if (updateControls) this.controls.update();
+  }
+
+  resize() {
+    const w = this.wrap.clientWidth || 1, h = this.wrap.clientHeight || 1;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.w = w; this.h = h;
+  }
+
+  render(now) {
+    const t = now * 0.001;
+    for (let i = 0; i < this.arrows.length; i++) {
+      const A = this.arrows[i];
+      if (!A.ringG.visible) continue;
+      const pulse = 1 + 0.16 * Math.sin(t * 5.5 + A.phase);
+      A.ring.scale.setScalar(A.base * pulse);
+      A.halo.scale.setScalar(A.base * (1.9 + 0.35 * Math.sin(t * 5.5 + A.phase + 1.2)));
+    }
+    this.renderer.render(this.scene, this.camera);
+    this.updateLabels();
+  }
+
+  label(i) {
+    while (this.labels.length <= i) {
+      const d = document.createElement('div');
+      d.className = 'flabel';
+      this.labelLayer.appendChild(d);
+      this.labels.push({ el: d, txt: '' });
+    }
+    return this.labels[i];
+  }
+
+  updateLabels() {
+    const v = new THREE.Vector3();
+    let used = 0;
+    const place = (p, html, cls, color, dy) => {
+      v.copy(p).project(this.camera);
+      if (v.z > 1 || v.x < -1.1 || v.x > 1.1 || v.y < -1.1 || v.y > 1.1) return;
+      const x = (v.x * 0.5 + 0.5) * this.w, y = (-v.y * 0.5 + 0.5) * this.h;
+      const L = this.label(used++);
+      if (L.txt !== html) { L.el.innerHTML = html; L.txt = html; }
+      L.el.className = 'flabel ' + cls;
+      if (color) L.el.style.borderColor = color;
+      L.el.style.display = 'block';
+      L.el.style.transform = `translate(${(x + 9).toFixed(1)}px, ${(y + dy).toFixed(1)}px)`;
+    };
+    this.anchors.forEach((a, i) => {
+      const reg = String(a.c.region || a.c.src || '').slice(0, 26);
+      place(a.p, `<b>${f1(a.c.mag)} N</b><span>${esc(reg)}</span>`, '', SRC_CSS[a.c.src] || '#94a3b8', -22 - i * 3);
+    });
+    if (this.comAnchor && this.wrenchG.visible) {
+      const a = this.comAnchor;
+      place(a.p, `<b style="color:#67e8f9">ΣF ${f2(a.fm)} N</b><span style="color:#c4b5fd">Στ ${f3(a.tm)} N·m</span>`, 'com', '', 12);
+    }
+    for (let i = used; i < this.labels.length; i++) this.labels[i].el.style.display = 'none';
+  }
+}
+
+/* ======================= data prep ======================= */
+function maxMag(cs) { let m = 0; for (const c of cs || []) if (c && c.mag > m) m = c.mag; return m; }
+function prepSide(side) {
+  const frames = (side && Array.isArray(side.frames)) ? side.frames : [];
+  const ts = frames.map((f, i) => num(f.t) ? f.t : i * 0.01);
+  const peaks = frames.map((f) => num(f.peak_reg_n) ? f.peak_reg_n : maxMag(f.contacts));
+  let pi = 0;
+  for (let i = 1; i < peaks.length; i++) if (peaks[i] > peaks[pi]) pi = i;
+  return { frames, ts, peaks, peakIdx: pi, peakT: ts[pi] || 0, peakV: peaks[pi] || 0, t0: ts.length ? ts[0] : 0, t1: ts.length ? ts[ts.length - 1] : 0 };
+}
+function frameIdx(P, T) {
+  const ts = P.ts; if (!ts.length) return -1;
+  let lo = 0, hi = ts.length - 1;
+  if (T <= ts[0]) return 0;
+  if (T >= ts[hi]) return hi;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (ts[mid] <= T) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+function pickLimit(emp) {
+  const nums = (emp && emp.declared_numbers) || {};
+  const keys = Object.keys(nums).filter((k) => num(nums[k]));
+  let k = keys.find((x) => /limit_n$/.test(x));
+  if (!k) {
+    const cand = keys.filter((x) => /^max_.*_n$/.test(x));
+    if (cand.length) k = cand.reduce((a, b) => (nums[b] > nums[a] ? b : a));
+  }
+  if (!k) return null;
+  return { key: k, v: nums[k], assumed: (emp.assumed_keys || []).includes(k) };
+}
+
+/* ======================= UI: pills / info ======================= */
+const vpL = new Viewport($('#vpL'), 'L');
+const vpR = new Viewport($('#vpR'), 'R');
+
+function shortCode(id) { return String(id).split('_')[0]; }
+/* Force-domain grouping (shared vocabulary with real_tasks.html / assembly.html). */
+const DOMAINS = [
+  ['A', 'Access / Reach', '可达与抓取'], ['C', 'Co-Action', '协同双通道施力'], ['D', 'Distribution / Torque', '力分布与扭矩'],
+  ['I', 'Inertia / Level', '惯性与防倾洒'], ['L', 'Load Limiting', '易碎载荷限制'], ['M', 'Mechanical Advantage', '机械增益/杠杆'],
+  ['S', 'Sensing / Alignment', '盲插与被动对准'], ['T', 'Temporal Hold', '持久保持/机构锁止'], ['X', 'Dexterous Tool', '灵巧手级工具操控'],
+  ['G', 'Quick-Change Galleries', '多工位快换工作站'],
+];
+const domOf = (id) => String(id).charAt(0).toUpperCase();
+S.domain = 'ALL';
+function renderDomainTabs() {
+  const counts = {};
+  for (const m of S.manifest) counts[domOf(m.task_id)] = (counts[domOf(m.task_id)] || 0) + 1;
+  $('#domTabs').innerHTML = [`<button class="dtab ${S.domain === 'ALL' ? 'on' : ''}" data-d="ALL">All · 全部<span class="cnt">${S.manifest.length}</span></button>`]
+    .concat(DOMAINS.map(([c, en, zh]) => `<button class="dtab ${S.domain === c ? 'on' : ''}" data-d="${c}" ${counts[c] ? '' : 'disabled'} title="${esc(en)} · ${esc(zh)}"><span class="code">${c}</span>${esc(zh)}<span class="cnt">${counts[c] || 0}</span></button>`)).join('');
+  document.querySelectorAll('#domTabs .dtab').forEach((b) => b.addEventListener('click', () => {
+    S.domain = b.dataset.d;
+    renderDomainTabs(); renderPills();
+    const pool = S.manifest.filter((m) => S.domain === 'ALL' || domOf(m.task_id) === S.domain);
+    if (pool.length && !(S.item && pool.some((m) => m.task_id === S.item.task_id))) loadTask(pool[0].task_id);
+  }));
+}
+function renderPills() {
+  const host = $('#pills');
+  host.innerHTML = S.manifest.filter((m) => S.domain === 'ALL' || domOf(m.task_id) === S.domain).map((m) => {
+    const code = shortCode(m.task_id);
+    const conv = (m.conversions || []).map((c) => `<span class="chip" title="${esc(c)}">${esc(CONV_ZH[c] || c)} ${esc(c)}</span>`).join('');
+    return `<button class="pill" data-id="${esc(m.task_id)}">
+      <div class="pill-top"><span class="pill-code">${esc(code)}</span><span class="pill-name">${esc(TASK_ZH[code] || m.task_id.split('_').slice(1).join(' '))}</span></div>
+      <div class="pill-row">${conv}</div>
+      <div class="pill-row"><span class="badge ${m.bare_passed ? 'pass' : 'fail'}">BARE ${m.bare_passed ? 'PASS' : 'FAIL'}</span><span class="badge ${m.tool_passed ? 'pass' : 'fail'}">TOOL ${m.tool_passed ? 'PASS' : 'FAIL'}</span></div>
+    </button>`;
+  }).join('');
+  host.querySelectorAll('.pill').forEach((b) => b.addEventListener('click', () => loadTask(b.dataset.id)));
+  markPill();
+}
+function markPill() { document.querySelectorAll('.pill').forEach((b) => b.classList.toggle('active', S.item && b.dataset.id === S.item.task_id)); }
+
+function objName(o) {
+  if (o == null) return '';
+  if (typeof o === 'string' || typeof o === 'number') return String(o);
+  return o.name || o.id || o.label || o.asset || JSON.stringify(o).slice(0, 60);
+}
+function renderInfo() {
+  const it = S.item, d = S.data;
+  const code = shortCode(it.task_id);
+  $('#infoTitle').textContent = `${code} · ${TASK_ZH[code] || ''}`;
+  $('#infoTid').textContent = it.task_id;
+  $('#infoConv').innerHTML = (d.conversions || it.conversions || []).map((c) => `<span class="chip">${esc(CONV_ZH[c] || c)} · ${esc(c)}</span>`).join('');
+  $('#infoGoal').textContent = d.goal || d.label || it.label || '';
+  const objs = Array.isArray(d.objects) ? d.objects.map(objName) : (d.objects && typeof d.objects === 'object' ? Object.keys(d.objects) : []);
+  $('#infoObjs').textContent = objs.length ? 'objects: ' + objs.join(' · ') : (it.label || '');
+  $('#btnVideo').disabled = !(d.video || it.video);
+  for (const [vp, side, fallback] of [[vpL, d.bare, it.bare_passed], [vpR, d.tool, it.tool_passed]]) {
+    const passed = side && typeof side.passed === 'boolean' ? side.passed : fallback;
+    vp.verdictEl.className = 'badge ' + (passed ? 'pass' : 'fail');
+    vp.verdictEl.textContent = passed ? 'PASS' : 'FAIL';
+    const meta = [];
+    if (side) { if (side.tier != null) meta.push('tier ' + side.tier); if (side.seed != null) meta.push('seed ' + side.seed); if (side.valid === false) meta.push('INVALID'); }
+    vp.metaEl.textContent = meta.join(' · ');
+  }
+}
+
+/* ======================= metrics + provenance ======================= */
+function renderMetrics() {
+  const b = (S.data.bare && S.data.bare.empirical) || S.item.bare_empirical || {};
+  const t = (S.data.tool && S.data.tool.empirical) || S.item.tool_empirical || {};
+  const h = t.hand_expression || b.hand_expression || {};
+  const rows = [
+    ['峰值接触力', 'peak_contact_n · N', b.peak_contact_n, t.peak_contact_n, h.largest_contact_n, 1],
+    ['中位最大单点力', 'median_largest_contact_n · N', b.median_largest_contact_n, t.median_largest_contact_n, h.largest_contact_n, 1],
+    ['有效接触点数', 'median_contacts', b.median_contacts, t.median_contacts, h.contacts, 1],
+    ['中位总接触力', 'median_total_n · N', b.median_total_n, t.median_total_n, h.total_n, 1],
+    ['空间分布跨度', 'median_contact_spread_mm · mm', b.median_contact_spread_mm, t.median_contact_spread_mm, null, 1],
+    ['内力抵消率', 'median_force_cancellation · %', b.median_force_cancellation, t.median_force_cancellation, null, 100],
+    ['峰值切向力', 'peak_shear_n · N', b.peak_shear_n, t.peak_shear_n, null, 1],
+    ['实测摩擦比', 'median_friction_ratio · |ft|/fn', b.median_friction_ratio, t.median_friction_ratio, null, 1],
+    ['峰值净力矩', 'peak_net_torque_nm · N·m', b.peak_net_torque_nm, t.peak_net_torque_nm, null, 1]
+  ];
+  let html = '<tr><th>指标 Metric</th><th>裸夹爪 Bare</th><th>被动工具 Tool</th><th>人手表达 Hand</th><th>Δ Tool/Bare</th></tr>';
+  for (const [zh, en, bv, tv, hv, mul] of rows) {
+    const B = num(bv) ? bv * mul : NaN, T = num(tv) ? tv * mul : NaN, H = num(hv) ? hv * mul : NaN;
+    const mx = Math.max(num(B) ? B : 0, num(T) ? T : 0, num(H) ? H : 0) || 1;
+    const bar = (v, col) => num(v) ? `<div class="bar"><i style="width:${(100 * v / mx).toFixed(1)}%;background:${col}"></i></div>` : '';
+    let delta = '<span class="delta">—</span>';
+    if (num(B) && num(T) && Math.abs(B) > 1e-9) {
+      const p = (T / B - 1) * 100;
+      delta = `<span class="delta ${p > 0.5 ? 'up' : p < -0.5 ? 'down' : ''}">${p > 0 ? '+' : ''}${p.toFixed(0)}%</span>`;
+    }
+    html += `<tr><td>${zh}<small>${en}</small></td>
+      <td class="cb">${fmtNum(B)}${bar(B, 'var(--robot)')}</td>
+      <td class="ct">${fmtNum(T)}${bar(T, 'var(--tool)')}</td>
+      <td class="ch">${num(H) ? fmtNum(H) : '<span style="color:var(--dim)">—</span>'}${bar(H, '#a78bfa')}</td>
+      <td>${delta}</td></tr>`;
+  }
+  $('#metrics').innerHTML = html;
+  $('#framesInfo').textContent = `loaded frames · bare ${b.loaded_frames ?? '—'}/${b.total_frames ?? '—'} · tool ${t.loaded_frames ?? '—'}/${t.total_frames ?? '—'}`;
+  $('#handSrc').textContent = h.source ? '人手表达来源：' + h.source : '';
+
+  const vbox = (title, side, cls) => {
+    const passed = side && side.passed;
+    let metric = '';
+    if (side && side.metric != null) {
+      if (typeof side.metric === 'object') metric = Object.entries(side.metric).slice(0, 12).map(([k, v]) => `${esc(k)}=${esc(typeof v === 'number' ? fmtNum(v) : (typeof v === 'object' ? JSON.stringify(v) : v))}`).join(' · ');
+      else metric = esc(typeof side.metric === 'number' ? fmtNum(side.metric) : side.metric);
+    }
+    let viol = [];
+    const V = side && side.violations;
+    if (Array.isArray(V)) viol = V.map((x) => typeof x === 'string' ? x : (x && (x.msg || x.message || x.reason || x.name)) || JSON.stringify(x));
+    else if (V && typeof V === 'object') viol = Object.entries(V).map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`);
+    else if (V) viol = [String(V)];
+    return `<div class="vbox"><h4><span style="color:${cls}">${title}</span><span class="badge ${passed ? 'pass' : 'fail'}">${passed ? 'PASS' : 'FAIL'}</span></h4>
+      ${metric ? `<div class="metric">${metric}</div>` : ''}
+      ${viol.length ? `<ul>${viol.slice(0, 12).map((s) => `<li>${esc(String(s).slice(0, 260))}</li>`).join('')}</ul>` : '<div style="color:var(--dim);margin-top:4px;">无违规记录 no violations</div>'}</div>`;
+  };
+  $('#verdicts').innerHTML = vbox('裸夹爪 判定 / 违规', S.data.bare, 'var(--robot)') + vbox('被动工具 判定 / 违规', S.data.tool, 'var(--tool)');
+}
+
+function renderProv() {
+  const e = (S.data.tool && S.data.tool.empirical) || S.item.tool_empirical || {};
+  $('#decl').innerHTML = `
+    <div class="box"><b>DECLARED REQUIREMENT · 任务需求</b>${esc(e.declared_requirement || '—')}</div>
+    <div class="box"><b>DECLARED LIMIT · 安全限值</b>${esc(e.declared_limit || '—')}</div>`;
+  const nums = e.declared_numbers || {}, srcs = e.declared_sources || {};
+  const assumed = new Set(e.assumed_keys || []), backed = new Set(e.backed_keys || []);
+  const keys = Object.keys(nums);
+  keys.sort((a, b) => (assumed.has(b) - assumed.has(a)));
+  $('#prov').innerHTML = keys.map((k) => {
+    const cls = assumed.has(k) ? 'assumed' : backed.has(k) ? 'backed' : '';
+    const tag = assumed.has(k) ? '<span class="ptag assumed">⚠ 经验假设 ASSUMED（需实测标定）</span>'
+      : backed.has(k) ? '<span class="ptag backed">✓ 数据支撑</span>' : '<span class="ptag unk">未分类</span>';
+    const v = nums[k];
+    return `<li class="${cls}"><div><span class="pk">${esc(k)}</span><span class="pv">${esc(num(v) ? fmtNum(v) : JSON.stringify(v))}</span></div>${tag}<div class="ps">${esc(srcs[k] || '—')}</div></li>`;
+  }).join('') || '<li><span class="ps">无声明数值</span></li>';
+  $('#provCount').textContent = `${backed.size} 数据支撑 · ${assumed.size} 经验假设`;
+}
+
+/* ======================= scrubber / phases / chart ======================= */
+function renderTicks() {
+  const host = $('#ticks'); const P = S.prep; const span = Math.max(1e-6, S.dur - S.tmin);
+  host.innerHTML = ['bare', 'tool'].map((k) => {
+    const p = P[k]; if (!p.frames.length) return '';
+    return `<div class="tick ${k}" style="left:${(100 * (p.peakT - S.tmin) / span).toFixed(2)}%" title="${k} peak ${f1(p.peakV)} N @ ${f3(p.peakT)} s"></div>`;
+  }).join('');
+}
+function drawPhaseStrip() {
+  const cv = $('#phaseStrip'); const w = cv.clientWidth || 600, h = 10, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  if (!S.prep) return;
+  const span = Math.max(1e-6, S.dur - S.tmin);
+  [['bare', 0], ['tool', 5.5]].forEach(([k, y]) => {
+    const p = S.prep[k];
+    for (let i = 0; i < p.frames.length; i++) {
+      const x0 = (p.ts[i] - S.tmin) / span * w, x1 = ((i + 1 < p.ts.length ? p.ts[i + 1] : p.ts[i] + 1e-3) - S.tmin) / span * w;
+      ctx.fillStyle = PHASE_COLORS[p.frames[i].phase] || '#1e293b';
+      ctx.fillRect(x0, y, Math.max(1, x1 - x0 + 0.5), 4.5);
+    }
+  });
+}
+
+const chart = $('#chart');
+function niceStep(range, n) {
+  const raw = range / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const r = raw / mag;
+  return (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+}
+function drawChart() {
+  const rect = chart.getBoundingClientRect();
+  const W = rect.width, H = rect.height, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (chart.width !== Math.round(W * dpr) || chart.height !== Math.round(H * dpr)) { chart.width = Math.round(W * dpr); chart.height = Math.round(H * dpr); }
+  const ctx = chart.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const P = S.prep; if (!P) return;
+  const m = { l: 46, r: 16, t: 14, b: 24 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  let ymax = 1;
+  for (const k of ['bare', 'tool']) for (const v of P[k].peaks) if (v > ymax) ymax = v;
+  if (S.limit) ymax = Math.max(ymax, S.limit.v);
+  if (num(S.hand)) ymax = Math.max(ymax, S.hand);
+  ymax *= 1.12;
+  const span = Math.max(1e-6, S.dur - S.tmin);
+  const X = (t) => m.l + (t - S.tmin) / span * pw;
+  const Yv = (v) => m.t + ph - (v / ymax) * ph;
+  // grid
+  ctx.font = '10.5px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+  ctx.strokeStyle = 'rgba(148,163,184,0.09)'; ctx.fillStyle = '#5b6a82'; ctx.lineWidth = 1;
+  const ys = niceStep(ymax, 5);
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let v = 0; v <= ymax + 1e-9; v += ys) { const y = Math.round(Yv(v)) + 0.5; ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(W - m.r, y); ctx.stroke(); ctx.fillText(v.toFixed(ys < 1 ? 1 : 0), m.l - 6, y); }
+  const xs = niceStep(span, 10);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (let t = Math.ceil(S.tmin / xs) * xs; t <= S.dur + 1e-9; t += xs) { const x = Math.round(X(t)) + 0.5; ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, m.t + ph); ctx.stroke(); ctx.fillText(t.toFixed(xs < 0.1 ? 2 : 1) + 's', x, m.t + ph + 6); }
+  ctx.save(); ctx.translate(11, m.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', 0, 0); ctx.restore();
+  // limit & hand lines
+  if (S.limit) {
+    const y = Yv(S.limit.v);
+    ctx.setLineDash([6, 4]); ctx.strokeStyle = 'rgba(245,158,11,0.85)'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(W - m.r, y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#fbbf24'; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillText(`${S.limit.key} = ${fmtNum(S.limit.v)} N${S.limit.assumed ? ' (ASSUMED)' : ''}`, W - m.r - 4, y - 3);
+  }
+  if (num(S.hand)) {
+    const y = Yv(S.hand);
+    ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(196,181,253,0.8)'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(W - m.r, y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#c4b5fd'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText(`hand ${fmtNum(S.hand)} N`, m.l + 6, y - 3);
+  }
+  // series
+  const series = [['bare', '#ef4444', 'rgba(239,68,68,'], ['tool', '#10b981', 'rgba(16,185,129,']];
+  for (const [k, col, rgba] of series) {
+    const p = P[k]; if (!p.frames.length) continue;
+    ctx.beginPath();
+    p.ts.forEach((t, i) => { const x = X(t), y = Yv(p.peaks[i]); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    const path = new Path2D(); // fill
+    p.ts.forEach((t, i) => { const x = X(t), y = Yv(p.peaks[i]); if (i) path.lineTo(x, y); else path.moveTo(x, y); });
+    path.lineTo(X(p.ts[p.ts.length - 1]), Yv(0)); path.lineTo(X(p.ts[0]), Yv(0)); path.closePath();
+    const gr = ctx.createLinearGradient(0, m.t, 0, m.t + ph); gr.addColorStop(0, rgba + '0.20)'); gr.addColorStop(1, rgba + '0.0)');
+    ctx.fillStyle = gr; ctx.fill(path);
+    ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.shadowColor = col; ctx.shadowBlur = 8; ctx.stroke(); ctx.shadowBlur = 0;
+    // peak marker
+    const px = X(p.peakT), py = Yv(p.peakV);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(px, py - 4); ctx.lineTo(px - 4, py - 11); ctx.lineTo(px + 4, py - 11); ctx.closePath(); ctx.fill();
+  }
+  // playhead
+  const x = X(S.T);
+  ctx.strokeStyle = 'rgba(226,232,240,0.85)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(Math.round(x) + 0.5, m.t); ctx.lineTo(Math.round(x) + 0.5, m.t + ph); ctx.stroke();
+  let ty = m.t + 4;
+  ctx.textBaseline = 'top';
+  for (const [k, col] of series) {
+    const p = P[k]; const i = frameIdx(p, S.T); if (i < 0) continue;
+    const v = p.peaks[i], y = Yv(v);
+    ctx.fillStyle = '#070b12'; ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(p.ts[i]), y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const txt = `${k === 'bare' ? 'Bare' : 'Tool'} ${f1(v)} N`;
+    const right = x < W - 130;
+    ctx.textAlign = right ? 'left' : 'right';
+    const tw = ctx.measureText(txt).width + 10;
+    ctx.fillStyle = 'rgba(7,11,18,0.85)'; ctx.fillRect(right ? x + 6 : x - 6 - tw, ty - 2, tw, 16);
+    ctx.fillStyle = col; ctx.fillText(txt, right ? x + 11 : x - 11, ty + 1);
+    ty += 18;
+  }
+}
+function chartToT(ev) {
+  const rect = chart.getBoundingClientRect();
+  const pw = rect.width - 46 - 16;
+  const k = THREE.MathUtils.clamp((ev.clientX - rect.left - 46) / pw, 0, 1);
+  setT(S.tmin + k * (S.dur - S.tmin));
+}
+let chartDrag = false;
+chart.addEventListener('pointerdown', (e) => { if (!S.prep) return; chartDrag = true; chart.setPointerCapture(e.pointerId); chartToT(e); });
+chart.addEventListener('pointermove', (e) => { if (chartDrag) chartToT(e); });
+chart.addEventListener('pointerup', () => { chartDrag = false; });
+
+/* ======================= HUD ======================= */
+function hudHTML(fr, P, i) {
+  if (!fr) return '<span class="k">no frames</span><span class="v">—</span>';
+  const lim = S.limit ? S.limit.v : Infinity;
+  const pk = num(fr.peak_reg_n) ? fr.peak_reg_n : maxMag(fr.contacts);
+  const rows = [
+    ['t', f3(fr.t) + ' s'],
+    ['frame', `${i + 1}/${P.frames.length}`],
+    ['active contacts', fr.active_contacts ?? (fr.contacts || []).length],
+    ['Σ|F| total', f2(fr.total_n) + ' N'],
+    ['peak region', `<span class="${pk > lim ? 'hot' : ''}">${f2(pk)} N</span>`],
+    ['|F_net| COM', f2(norm3(fr.f_net)) + ' N'],
+    ['|τ_net| COM', f3(norm3(fr.tau_net)) + ' N·m'],
+    ['wrist |F| / |T|', `${f1(norm3(fr.wrist_f))} N / ${f2(norm3(fr.wrist_t))}`],
+    ['cancel ratio', num(fr.cancel_ratio) ? (fr.cancel_ratio * 100).toFixed(0) + ' %' : '—'],
+    ['spread', f1(fr.spread_mm) + ' mm']
+  ];
+  return rows.map(([k, v]) => `<span class="k">${k}</span><span class="v">${v}</span>`).join('');
+}
+
+/* ======================= time control ======================= */
+let lastIdx = { L: -2, R: -2 };
+function updateFrame(force) {
+  if (!S.prep) return;
+  const pairs = [[vpL, S.prep.bare, 'L'], [vpR, S.prep.tool, 'R']];
+  for (const [vp, P, k] of pairs) {
+    const i = frameIdx(P, S.T);
+    if (!force && i === lastIdx[k]) continue;
+    lastIdx[k] = i;
+    const fr = i >= 0 ? P.frames[i] : null;
+    vp.setFrame(fr);
+    vp.hud.innerHTML = hudHTML(fr, P, i);
+    const ph = fr ? (fr.phase || '—') : '—';
+    vp.phaseEl.className = 'vp-phase ' + ph;
+    vp.phaseEl.textContent = 'PHASE · ' + String(ph).toUpperCase() + (ph === 'exec' ? ' 执行' : ph === 'release' ? ' 释放' : ph === 'start' ? ' 起始' : '');
+  }
+}
+function setT(T, fromScrub) {
+  S.T = THREE.MathUtils.clamp(T, S.tmin, S.dur);
+  updateFrame(false);
+  if (!fromScrub) $('#scrubber').value = String(Math.round((S.T - S.tmin) / Math.max(1e-6, S.dur - S.tmin) * 1000));
+  $('#pbTime').textContent = `t = ${S.T.toFixed(3)} / ${S.dur.toFixed(2)} s`;
+  drawChart();
+}
+function setPlaying(p) { S.playing = p; $('#btnPlay').textContent = p ? '❚❚' : '▶'; }
+function stepFrames(d) {
+  if (!S.prep) return;
+  const n = Math.max(S.prep.bare.frames.length, S.prep.tool.frames.length, 2);
+  setPlaying(false);
+  setT(S.T + d * (S.dur - S.tmin) / (n - 1));
+}
+function jumpPeak() {
+  if (!S.prep) return;
+  const k = S.peakToggle % 2 === 0 ? 'bare' : 'tool';
+  S.peakToggle++;
+  const p = S.prep[k];
+  setPlaying(false);
+  setT(p.peakT);
+  const nk = S.peakToggle % 2 === 0 ? 'bare' : 'tool';
+  $('#btnPeak').textContent = `⚑ 跳至峰值力 · 下一个: ${nk === 'bare' ? '裸夹爪' : '工具'} ${f1(S.prep[nk].peakV)} N`;
+}
+
+/* ======================= task loading ======================= */
+async function loadTask(id) {
+  const item = S.manifest.find((m) => m.task_id === id) || S.manifest[0];
+  if (!item) return;
+  const token = ++S.loadToken;
+  setPlaying(false);
+  const ld = $('#loading');
+  $('#loadingMsg').textContent = `加载 ${item.task_id} 力域数据…`;
+  ld.classList.add('show');
+  try {
+    let data = S.cache.get(item.task_id);
+    if (!data) {
+      const res = await fetch(item.file);
+      if (!res.ok) throw new Error(`HTTP ${res.status} — ${item.file}`);
+      data = await res.json();
+      S.cache.set(item.task_id, data);
+    }
+    if (token !== S.loadToken) return;
+    S.item = item; S.data = data;
+    if (new URLSearchParams(location.search).get('task') !== item.task_id || location.hash) history.replaceState(null, '', location.pathname + '?task=' + encodeURIComponent(item.task_id));
+    if (S.domain !== 'ALL' && domOf(item.task_id) !== S.domain) { S.domain = domOf(item.task_id); renderDomainTabs(); renderPills(); }
+    markPill();
+    S.prep = { bare: prepSide(data.bare), tool: prepSide(data.tool) };
+    const all = [S.prep.bare, S.prep.tool].filter((p) => p.frames.length);
+    S.tmin = all.length ? Math.min(...all.map((p) => p.t0)) : 0;
+    S.dur = all.length ? Math.max(...all.map((p) => p.t1)) : 1;
+    if (S.dur <= S.tmin) S.dur = S.tmin + 1e-3;
+    const emp = (data.tool && data.tool.empirical) || item.tool_empirical || {};
+    S.limit = pickLimit(emp);
+    S.hand = emp.hand_expression ? emp.hand_expression.largest_contact_n : null;
+    $('#limLegend').textContent = S.limit ? `声明限值 ${S.limit.key}` : '声明限值（无）';
+    S.peakToggle = 0;
+    $('#btnPeak').textContent = `⚑ 跳至峰值力 · 裸夹爪 ${f1(S.prep.bare.peakV)} N`;
+
+    // await a paint so the loading overlay shows before heavy mesh build
+    await new Promise((r) => requestAnimationFrame(() => r()));
+    vpL.build(data.bare, S.prep.bare);
+    vpR.build(data.tool, S.prep.tool);
+    renderInfo(); renderMetrics(); renderProv(); renderTicks(); drawPhaseStrip();
+    lastIdx = { L: -2, R: -2 };
+    setT(S.tmin);
+    updateFrame(true);
+    applyPreset('iso', true);
+    ld.classList.remove('show');
+  } catch (err) {
+    console.error(err);
+    $('#loadingMsg').innerHTML = `<div class="err">数据加载失败：${esc(err.message)}</div><div style="margin-top:8px;color:var(--muted)">请通过 HTTP 服务打开（例如在 tool_viewer 目录运行 <code>python3 -m http.server</code>），file:// 无法 fetch JSON。</div>`;
+  }
+}
+
+function applyPreset(name, instant) {
+  let comL = null, comR = null;
+  if (name === 'com') {
+    if (vpL.curFrame && Array.isArray(vpL.curFrame.com)) comL = new THREE.Vector3().fromArray(vpL.curFrame.com);
+    if (vpR.curFrame && Array.isArray(vpR.curFrame.com)) comR = new THREE.Vector3().fromArray(vpR.curFrame.com);
+  }
+  vpL.preset(name, comL); vpR.preset(name, comR || comL);
+  if (instant) for (const vp of [vpL, vpR]) { if (vp.tween) { vp.tween.ms = 1; } }
+}
+
+/* ======================= controls wiring ======================= */
+document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+document.querySelectorAll('[data-opt]').forEach((b) => b.addEventListener('click', () => {
+  const k = b.dataset.opt;
+  S[k] = !S[k];
+  b.classList.toggle('on', S[k]);
+  if (k === 'ghost') { vpL.applyGhost(); vpR.applyGhost(); }
+  if (k === 'xray') { vpL.setXray(S.xray); vpR.setXray(S.xray); }
+  if (k === 'sync' && S.sync) { const m = S.master === 'R' ? vpR : vpL; (m === vpL ? vpR : vpL).syncFrom(m); }
+  updateFrame(true);
+}));
+$('#scale').addEventListener('input', (e) => {
+  S.scale = parseFloat(e.target.value);
+  $('#scaleVal').textContent = S.scale.toFixed(1) + ' mm/N';
+  updateFrame(true);
+});
+$('#btnPlay').addEventListener('click', () => {
+  if (!S.prep) return;
+  if (!S.playing && S.T >= S.dur - 1e-6) setT(S.tmin);
+  setPlaying(!S.playing);
+});
+document.querySelectorAll('[data-speed]').forEach((b) => b.addEventListener('click', () => {
+  S.speed = parseFloat(b.dataset.speed);
+  document.querySelectorAll('[data-speed]').forEach((x) => x.classList.toggle('on', x === b));
+}));
+$('#btnPeak').addEventListener('click', jumpPeak);
+$('#scrubber').addEventListener('input', (e) => {
+  setPlaying(false);
+  setT(S.tmin + (parseFloat(e.target.value) / 1000) * (S.dur - S.tmin), true);
+});
+window.addEventListener('keydown', (e) => {
+  if (e.target && (e.target.tagName === 'INPUT' && e.target.type !== 'range')) return;
+  if ($('#videoModal').classList.contains('open')) { if (e.key === 'Escape') closeVideo(); return; }
+  if (e.code === 'Space') { e.preventDefault(); $('#btnPlay').click(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); stepFrames(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stepFrames(-1); }
+  else if (e.key === 'p' || e.key === 'P') jumpPeak();
+});
+window.addEventListener('resize', () => { drawChart(); drawPhaseStrip(); });
+
+// video modal
+const vm = $('#videoModal'), vmv = $('#vmVideo');
+function openVideo() {
+  const src = (S.data && S.data.video) || (S.item && S.item.video);
+  if (!src) return;
+  setPlaying(false);
+  $('#vmTitle').textContent = S.item.task_id;
+  $('#vmOpen').href = src;
+  vmv.src = src;
+  vm.classList.add('open');
+  const p = vmv.play(); if (p && p.catch) p.catch(() => {});
+}
+function closeVideo() { vmv.pause(); vmv.removeAttribute('src'); vmv.load(); vm.classList.remove('open'); }
+$('#btnVideo').addEventListener('click', openVideo);
+$('#vmClose').addEventListener('click', closeVideo);
+vm.addEventListener('click', (e) => { if (e.target === vm) closeVideo(); });
+
+/* ======================= render loop ======================= */
+let last = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (S.playing && S.prep) {
+    let T = S.T + dt * S.speed;
+    if (T > S.dur) T = S.tmin;
+    setT(T);
+  }
+  const master = S.master === 'R' ? vpR : vpL, slave = master === vpL ? vpR : vpL;
+  master.tick(now, true);
+  if (S.sync) slave.syncFrom(master); else slave.tick(now, true);
+  vpL.render(now); vpR.render(now);
+}
+requestAnimationFrame(loop);
+
+/* ======================= boot ======================= */
+(async function boot() {
+  try {
+    const res = await fetch('force3d_data/manifest.json');
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' — force3d_data/manifest.json');
+    S.manifest = await res.json();
+    const order = DOMAINS.map(([c]) => c);
+    S.manifest.sort((a, b) => (order.indexOf(domOf(a.task_id)) - order.indexOf(domOf(b.task_id))) || a.task_id.localeCompare(b.task_id));
+    // Deep links: ?task=<id> (preferred) or legacy #<id>.
+    const want = new URLSearchParams(location.search).get('task') || decodeURIComponent(location.hash.slice(1));
+    if (S.manifest.some((m) => m.task_id === want)) S.domain = domOf(want);
+    renderDomainTabs();
+    renderPills();
+    await loadTask(S.manifest.some((m) => m.task_id === want) ? want : S.manifest[0].task_id);
+  } catch (err) {
+    console.error(err);
+    const ld = $('#loading'); ld.classList.add('show');
+    $('#loadingMsg').innerHTML = `<div class="err">manifest 加载失败：${esc(err.message)}</div><div style="margin-top:8px;color:var(--muted)">请通过 HTTP 服务打开（例如 <code>python3 -m http.server</code>）。</div>`;
+  }
+})();
+</script>
+</body>
+</html>

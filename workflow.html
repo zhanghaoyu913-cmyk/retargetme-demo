@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetargetMe 工作流 v2.1 — 双分级判题 · 真实机构库 · 六门禁对抗评审</title>
+<style>
+:root{
+  --bg:#f8fafc; --fg:#0f172a; --card:#ffffff; --muted:#f1f5f9; --muted-fg:#475569;
+  --bd:#cbd5e1; --bd-soft:#e2e8f0;
+  --blue:#2563eb; --green:#059669; --teal:#0d9488; --amber:#d97706;
+  --purple:#7c3aed; --rose:#e11d48; --slate:#64748b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; padding:20px 24px 36px;
+  background:var(--bg); color:var(--fg);
+  font-family:system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+}
+.shell{max-width:1320px; margin:0 auto;}
+.topbar{
+  display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between;
+  gap:14px; margin-bottom:14px;
+}
+.topbar h1{margin:0; font-size:21px; font-weight:800; letter-spacing:-0.015em;}
+.topbar .sub{font-size:13px; color:var(--muted-fg); margin-top:4px; line-height:1.5;}
+.nav-row{display:flex; flex-wrap:wrap; gap:8px; align-items:center;}
+.nav-link{
+  text-decoration:none; font-size:12px; font-weight:650; color:var(--fg);
+  background:var(--card); border:1px solid var(--bd); padding:6px 12px; border-radius:8px;
+}
+.nav-link:hover{border-color:var(--blue); color:var(--blue);}
+.nav-link.cur{background:var(--fg); color:#fff; border-color:var(--fg);}
+
+.honesty-banner{
+  background:linear-gradient(90deg, rgba(37,99,235,.06), rgba(5,150,105,.06));
+  border:1px solid rgba(37,99,235,.22); border-radius:10px; padding:11px 15px;
+  margin-bottom:14px; font-size:12.5px; line-height:1.6; color:#1e293b;
+  display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center;
+}
+.honesty-banner strong{color:var(--fg);}
+.filters{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; align-items:center;}
+.fbtn{
+  border:1px solid var(--bd); background:var(--card); color:var(--fg);
+  font-size:12px; font-weight:650; padding:5px 12px; border-radius:999px;
+  cursor:pointer; transition:all .15s ease;
+}
+.fbtn:hover{border-color:var(--fg);}
+.fbtn.active{background:var(--fg); color:#fff; border-color:var(--fg);}
+.fbtn.part.active{background:var(--amber); border-color:var(--amber); color:#fff;}
+.fbtn.todo.active{background:var(--slate); border-color:var(--slate); color:#fff;}
+.fbtn.new.active{background:var(--rose); border-color:var(--rose); color:#fff;}
+
+.wrap{
+  overflow-x:auto; border:1px solid var(--bd); border-radius:14px;
+  background:var(--card); padding:14px 12px 10px;
+  box-shadow:0 1px 3px rgba(15,23,42,.05);
+}
+svg{display:block; width:100%; min-width:1040px; height:auto;}
+svg text{font-family:system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;}
+
+.box{fill:#ffffff; stroke:#cbd5e1; stroke-width:1.35; transition:stroke .15s, stroke-width .15s, filter .15s;}
+.box-review{fill:rgba(225,29,72,.035); stroke:var(--rose); stroke-width:1.5;}
+.box-gate{fill:rgba(217,119,6,.04); stroke:var(--amber); stroke-width:1.45;}
+.box-direct{fill:rgba(13,148,136,.04); stroke:var(--teal); stroke-width:1.4;}
+.box-todo{fill:#f8fafc; stroke:#94a3b8; stroke-width:1.3; stroke-dasharray:5 3;}
+.res{fill:#f1f5f9; stroke:#cbd5e1; stroke-width:1.1;}
+.dia{fill:#ffffff; stroke:#0f172a; stroke-width:1.5;}
+.band{fill:#f1f5f9; opacity:.72; stroke:none;}
+.band-rev{fill:rgba(225,29,72,.04); stroke:rgba(225,29,72,.22); stroke-width:1; stroke-dasharray:4 3;}
+.bandlab{font-size:12px; font-weight:750; fill:#475569;}
+.bandlab.rev{fill:var(--rose);}
+
+.t{font-size:14px; font-weight:750; fill:#0f172a;}
+.t.mid{font-size:13px;}
+.rt{font-size:11.8px; font-weight:700; fill:#1e293b;}
+.b{font-size:11.8px; fill:#475569;}
+.b.em{fill:#0f172a; font-weight:650;}
+.b.warn{fill:var(--rose); font-weight:650;}
+.b.ok{fill:var(--green); font-weight:650;}
+.small{font-size:10.8px;}
+.lab{font-size:11.2px; fill:#0f172a; font-weight:600;}
+.lab.warn{fill:var(--rose); font-weight:700;}
+.lab.ok{fill:var(--green); font-weight:700;}
+
+.ln{stroke:#334155; stroke-width:1.45; fill:none;}
+.ln.dash{stroke-dasharray:5 4; stroke:#64748b;}
+.ln.rev-ln{stroke:var(--rose); stroke-width:1.65; stroke-dasharray:6 3.5; fill:none;}
+.ln.direct-ln{stroke:var(--teal); stroke-width:1.5; fill:none;}
+#arr path{fill:#334155;}
+#arr-rose path{fill:var(--rose);}
+#arr-teal path{fill:var(--teal);}
+#arr-muted path{fill:#64748b;}
+
+.c-author{fill:var(--blue)}
+.c-chal{fill:var(--amber)}
+.c-des{fill:var(--green)}
+.c-direct{fill:var(--teal)}
+.c-rev{fill:var(--rose)}
+.c-code{fill:var(--slate)}
+.c-main{fill:var(--purple)}
+
+.chiptext{font-size:10.8px; font-weight:700;}
+.chiptext.on{fill:#ffffff;}
+
+.s-done{fill:rgba(5,150,105,.09); stroke:var(--green); stroke-width:1.3;}
+.s-done-t{fill:var(--green);}
+.s-part{fill:rgba(217,119,6,.10); stroke:var(--amber); stroke-width:1.3;}
+.s-part-t{fill:#b45309;}
+.s-todo{fill:rgba(100,116,139,.09); stroke:var(--slate); stroke-width:1.25; stroke-dasharray:3 2;}
+.s-todo-t{fill:#475569;}
+
+.node{cursor:pointer; transition:opacity .18s ease;}
+.node:hover .box, .node:hover .box-review, .node:hover .box-gate, .node:hover .box-direct, .node:hover .box-todo{
+  stroke-width:2.2; filter:drop-shadow(0 2px 6px rgba(15,23,42,.1));
+}
+.node.selected .box, .node.selected .box-review, .node.selected .box-gate, .node.selected .box-direct, .node.selected .box-todo{
+  stroke:#0f172a; stroke-width:2.5; filter:drop-shadow(0 3px 10px rgba(15,23,42,.15));
+}
+.node.dimmed{opacity:.22;}
+
+.inspector{
+  margin-top:14px; border:1px solid var(--bd); border-radius:14px;
+  background:var(--card); padding:16px 20px;
+  box-shadow:0 1px 3px rgba(15,23,42,.04);
+}
+.insp-head{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:10px; border-bottom:1px solid var(--bd-soft); padding-bottom:10px; margin-bottom:12px;
+}
+.insp-title{font-size:16px; font-weight:800; display:flex; align-items:center; gap:9px; flex-wrap:wrap;}
+.pill{display:inline-block; font-size:11px; font-weight:750; padding:2px 10px; border-radius:999px; border:1px solid transparent;}
+.pill.done{color:var(--green); border-color:var(--green); background:rgba(5,150,105,.08);}
+.pill.part{color:#b45309; border-color:var(--amber); background:rgba(217,119,6,.1);}
+.pill.todo{color:#475569; border-color:var(--slate); background:rgba(100,116,139,.08);}
+
+.insp-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:12px;}
+.insp-card{background:#f8fafc; border:1px solid var(--bd-soft); border-radius:10px; padding:12px 14px;}
+.insp-card h4{margin:0 0 6px; font-size:12.5px; font-weight:750; color:var(--fg);}
+.insp-card.warn-card{background:rgba(225,29,72,.04); border-color:rgba(225,29,72,.26);}
+.insp-card.warn-card h4{color:var(--rose);}
+.insp-card.ok-card{background:rgba(5,150,105,.045); border-color:rgba(5,150,105,.28);}
+.insp-card.ok-card h4{color:var(--green);}
+.insp-card ul{margin:0; padding-left:17px; font-size:12.5px; line-height:1.6; color:#334155;}
+.insp-card li{margin-bottom:4px;}
+.insp-files{margin-top:8px; font-size:12px; color:var(--muted-fg);}
+.insp-files code{
+  background:#f1f5f9; border:1px solid #e2e8f0; padding:1px 6px; border-radius:5px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11.5px; color:#0f172a;
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="topbar">
+  <div>
+    <h1>RetargetMe 工作流 v2.1：双分级判题 · 真实机构图谱 · 六门禁对抗评审</h1>
+    <div class="sub">严格按真实代码与数据标示状态（零假象）｜点击图中任意节点查看真实代码位置、已验证事实与尚未补齐项</div>
+  </div>
+  <div class="nav-row">
+    <a class="nav-link" href="real_tasks.html">Real-Mesh Benchmark · 真实网格基准</a>
+    <a class="nav-link" href="assembly.html">3D Assembly · 装配与打印</a>
+    <a class="nav-link" href="force3d.html">3D Force Domains · 三维力域</a>
+    <a class="nav-link cur" href="workflow.html">Workflow · 工作流</a>
+  </div>
+</div>
+
+<div class="honesty-banner">
+  <div><strong>v2.1 核心逻辑修正：</strong>① 废除旧版“一刀切裸夹爪必败（0/40）” → 改为 <strong>Tier 1 硬不可解（≤10%）+ Tier 2 性能/力质量鸿沟（≤60% 且 Δ≥30% 或峰值力降 ≥5×）</strong>；</div>
+  <div>② 新增 <strong>Stage 3.5 六门禁多模态审稿（R1–R6 + SHA-256 绑定）</strong>；③ <strong>OPENTOUCH（2,958 条 12 场景 + 490 MB HDF5）</strong>已实盘下载并诚实归类为 Tier B 接触拓扑，不冒充标定牛顿。</div>
+</div>
+
+<div class="filters">
+  <button class="fbtn active" data-filter="all">全部环节</button>
+  <button class="fbtn new" data-filter="v21">高亮 v2.1 核心改动</button>
+  <button class="fbtn part" data-filter="part">高亮部分已建 / 补齐中</button>
+  <button class="fbtn todo" data-filter="todo">高亮明确未建</button>
+</div>
+
+<div class="wrap">
+<svg viewBox="0 0 1220 1640" role="img" aria-label="RetargetMe 工作流 v2.1 真实状态图">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+
+  <!-- TOP LEGEND -->
+  <g transform="translate(0, 6)">
+    <text class="b" x="18" y="20">实线：主链路　灰虚线：经验/反例回流　红虚线：评审驳回与定向精修闭环</text>
+    <rect class="c-author" x="592" y="5" width="48" height="19" rx="9.5"/><text class="chiptext on" x="616" y="18.5" text-anchor="middle">出题者</text>
+    <rect class="c-rev"    x="646" y="5" width="60" height="19" rx="9.5"/><text class="chiptext on" x="676" y="18.5" text-anchor="middle">独立审稿</text>
+    <rect class="c-chal"   x="712" y="5" width="48" height="19" rx="9.5"/><text class="chiptext on" x="736" y="18.5" text-anchor="middle">挑战者</text>
+    <rect class="c-des"    x="766" y="5" width="48" height="19" rx="9.5"/><text class="chiptext on" x="790" y="18.5" text-anchor="middle">设计者</text>
+    <rect class="c-code"   x="820" y="5" width="38" height="19" rx="9.5"/><text class="chiptext on" x="839" y="18.5" text-anchor="middle">代码</text>
+    <rect class="c-main"   x="864" y="5" width="48" height="19" rx="9.5"/><text class="chiptext on" x="888" y="18.5" text-anchor="middle">主流程</text>
+
+    <rect class="s-done" x="932" y="5" width="76" height="19" rx="9.5"/><text class="chiptext s-done-t" x="970" y="18.5" text-anchor="middle">已建并验证</text>
+    <rect class="s-part" x="1014" y="5" width="88" height="19" rx="9.5"/><text class="chiptext s-part-t" x="1058" y="18.5" text-anchor="middle">部分/演进中</text>
+    <rect class="s-todo" x="1108" y="5" width="88" height="19" rx="9.5"/><text class="chiptext s-todo-t" x="1152" y="18.5" text-anchor="middle">未建（人工）</text>
+  </g>
+
+  <!-- BACKGROUND BANDS -->
+  <rect class="band" x="272" y="138" width="560" height="584" rx="12"/>
+  <text class="bandlab" x="284" y="130">阶段 A · 真实物理先验、跨场景建卡、六门禁对抗评审与双分级判题</text>
+
+  <rect class="band" x="272" y="746" width="560" height="318" rx="12"/>
+  <text class="bandlab" x="284" y="764">阶段 B · 双轨机构设计与实时物理 / GPU Runout 硬门禁</text>
+
+  <rect class="band-rev" x="272" y="1096" width="912" height="518" rx="12"/>
+  <text class="bandlab rev" x="284" y="1116">阶段 C · 独立多维校验、Stage 6R 自动精修闭环与沉淀</text>
+
+  <!-- STAGE 0 -->
+  <g class="node" data-id="s0" data-tags="done">
+    <rect class="box" x="290" y="42" width="524" height="72" rx="9"/>
+    <rect class="c-code" x="290" y="42" width="6" height="72" rx="3"/>
+    <text class="t" x="308" y="66">0 仪器、动力学与几何门禁回归</text>
+    <rect class="s-done" x="726" y="50" width="76" height="19" rx="9.5"/><text class="chiptext s-done-t" x="764" y="63.5" text-anchor="middle">已建并验证</text>
+    <rect class="c-code" x="682" y="50" width="38" height="19" rx="9.5"/><text class="chiptext on" x="701" y="63.5" text-anchor="middle">代码</text>
+    <text class="b" x="308" y="88">2F-85 力/开度标定 · 50 N / 5 N·m 腕部硬限 · dt 步长无关 3 ms 消抖 · GPU runout</text>
+    <text class="b ok" x="308" y="105">状态：6/6 回归测试全绿（gates / cad / vision / physics_limits / geometry / importer）</text>
+  </g>
+
+  <!-- STAGE 1 -->
+  <g class="node" data-id="s1" data-tags="part v21">
+    <rect class="box" x="290" y="152" width="524" height="70" rx="9"/>
+    <rect class="c-author" x="290" y="152" width="6" height="70" rx="3"/>
+    <text class="t" x="308" y="175">1 触觉手套两级先验与真实材料极限库</text>
+    <rect class="s-part" x="714" y="160" width="88" height="19" rx="9.5"/><text class="chiptext s-part-t" x="758" y="173.5" text-anchor="middle">部分/演进中</text>
+    <rect class="c-author" x="660" y="160" width="48" height="19" rx="9.5"/><text class="chiptext on" x="684" y="173.5" text-anchor="middle">出题者</text>
+    <text class="b" x="308" y="196">已落盘：OPENTOUCH 2,958 条 12 场景 + 490 MB HDF5（诚实标为 Tier B 接触拓扑）+ 13 类材料库</text>
+    <text class="b warn" x="308" y="213">待补齐：Tier A 绝对牛顿标定手套原始数据（OSMO / ActionSense）尚待下载解析</text>
+  </g>
+
+  <!-- STAGE 2 -->
+  <g class="node" data-id="s2" data-tags="part v21">
+    <rect class="box" x="290" y="236" width="524" height="68" rx="9"/>
+    <rect class="c-author" x="290" y="236" width="6" height="68" rx="3"/>
+    <text class="t" x="308" y="259">2 跨场景任务规划 × 顶会/YouTube 被动机构图谱</text>
+    <rect class="s-part" x="714" y="244" width="88" height="19" rx="9.5"/><text class="chiptext s-part-t" x="758" y="257.5" text-anchor="middle">部分/演进中</text>
+    <rect class="c-author" x="660" y="244" width="48" height="19" rx="9.5"/><text class="chiptext on" x="684" y="257.5" text-anchor="middle">出题者</text>
+    <text class="b" x="308" y="280">按 9 维力域转化 × 8 类真实被动机构（Fin-Ray/滚轮/PaCoMe/斜楔/双稳态/硬限位等）配对真实 Mesh</text>
+    <text class="b small" x="308" y="296">蓝图与机构库已写完；当前正把餐厅/工坊/五金/桌面等非厨房真实任务逐批建卡落地</text>
+  </g>
+
+  <!-- STAGE 3 -->
+  <g class="node" data-id="s3" data-tags="done v21">
+    <rect class="box" x="290" y="318" width="524" height="74" rx="9"/>
+    <rect class="c-author" x="290" y="318" width="6" height="74" rx="3"/>
+    <text class="t" x="308" y="341">3 真实 Mesh 建卡、Build123d 机构与双分级审计</text>
+    <rect class="s-done" x="726" y="326" width="76" height="19" rx="9.5"/><text class="chiptext s-done-t" x="764" y="339.5" text-anchor="middle">已建并验证</text>
+    <rect class="c-code" x="682" y="326" width="38" height="19" rx="9.5"/><text class="chiptext on" x="701" y="339.5" text-anchor="middle">代码</text>
+    <rect class="c-author" x="628" y="326" width="48" height="19" rx="9.5"/><text class="chiptext on" x="652" y="339.5" text-anchor="middle">出题者</text>
+    <text class="b" x="308" y="363">GSO / PhysXNet / SimScale 真实扫描体 + Build123d 参考机构 + 3D 力域导出 + Omniverse RTX 渲染</text>
+    <text class="b em" x="308" y="381">audit_card.py：不动必败 · 全力 235 N 公平裸爪基线 · Tier 1 / Tier 2 双分级自动裁决</text>
+  </g>
+
+  <!-- STAGE 3.5 (NEW!) -->
+  <g class="node" data-id="s35" data-tags="done v21">
+    <rect class="box-review" x="290" y="408" width="524" height="84" rx="9"/>
+    <rect class="c-rev" x="290" y="408" width="6" height="84" rx="3"/>
+    <text class="t" x="308" y="431">3.5 六门禁多模态对抗评审（R1–R6 + SHA-256 绑定）</text>
+    <rect class="s-done" x="726" y="416" width="76" height="19" rx="9.5"/><text class="chiptext s-done-t" x="764" y="429.5" text-anchor="middle">已建并验证</text>
+    <rect class="c-rev" x="660" y="416" width="60" height="19" rx="9.5"/><text class="chiptext on" x="690" y="429.5" text-anchor="middle">独立审稿</text>
+    <text class="b" x="308" y="453">R1 任务真实 · R2 物理不造假 · R3 末端优先 · R4 公平基线 · R5 RTX+力域看图 · R6 机构工艺</text>
+    <text class="b warn" x="308" y="471">实效：已隔离 6 张编造阈值的 v1 废卡，诚实发现 I01/M02 裸夹爪绕过，支持 Claude / Codex 双后端</text>
+    <text class="b small" x="308" y="485">任何一门 ≤2 分自动一票否决（DROP 隔离 / REWORK 返工 / KEEP 放行并锁 SHA-256）</text>
+  </g>
+
+  <!-- STAGE 4 -->
+  <g class="node" data-id="s4" data-tags="done v21">
+    <rect class="box" x="290" y="510" width="524" height="62" rx="9"/>
+    <rect class="c-chal" x="290" y="510" width="6" height="62" rx="3"/>
+    <text class="t" x="308" y="533">4 裸夹爪公平挑战（纯控制策略，最多 3 轮）</text>
+    <rect class="s-done" x="726" y="518" width="76" height="19" rx="9.5"/><text class="chiptext s-done-t" x="764" y="531.5" text-anchor="middle">已建并验证</text>
+    <rect class="c-chal" x="672" y="518" width="48" height="19" rx="9.5"/><text class="chiptext on" x="696" y="531.5" text-anchor="middle">挑战者</text>
+    <text class="b" x="308" y="555">允许 235 N 全力与任意 6-DoF 轨迹，测出真实裸夹爪上限与接触力代价（不再要求必须 0/40）</text>
+  </g>
+
+  <!-- DIAMOND 1: TWO-TIER SPLIT -->
+  <path class="dia" d="M552,600 L688,644 L552,688 L416,644 Z"/>
+  <text class="t mid" x="552" y="639" text-anchor="middle">裸夹爪是否高质稳定？</text>
+  <text class="b small" x="552" y="656" text-anchor="middle">Tier 1 硬不可解 / Tier 2 性能鸿沟</text>
+
+  <!-- STAGE 5A & 5B -->
+  <g class="node" data-id="s5a" data-tags="done">
+    <rect class="box" x="290" y="782" width="254" height="150" rx="9"/>
+    <rect class="c-des" x="290" y="782" width="6" height="150" rx="3"/>
+    <text class="t" x="306" y="805">5A 力域引导机构设计</text>
+    <text class="b em" x="306" y="825">--mode assist</text>
+    <rect class="s-done" x="458" y="811" width="76" height="19" rx="9.5"/><text class="chiptext s-done-t" x="496" y="824.5" text-anchor="middle">已建并验证</text>
+    <rect class="c-des" x="404" y="811" width="48" height="19" rx="9.5"/><text class="chiptext on" x="428" y="824.5" text-anchor="middle">设计者</text>
+    <text class="b" x="306" y="850">① 读力域分析 + 真实被动机构库</text>
+    <text class="b" x="306" y="869">② 测裸夹爪瓶颈 + ./rtmctl scan</text>
+    <text class="b" x="306" y="888">③ Build123d 曲面/连杆/柔顺件建模</text>
+    <text class="b" x="306" y="907">④ 视觉三视图 + 仿真录像迭代</text>
+  </g>
+
+  <g class="node" data-id="s5b" data-tags="done">
+    <rect class="box-direct" x="560" y="782" width="254" height="150" rx="9"/>
+    <rect class="c-direct" x="560" y="782" width="6" height="150" rx="3"/>
+    <text class="t" x="576" y="805">5B 无力域直接设计对照</text>
+    <text class="b em" x="576" y="825">--mode direct</text>
+    <rect class="s-done" x="728" y="811" width="76" height="19" rx="9.5"/><text class="chiptext s-done-t" x="766" y="824.5" text-anchor="middle">已建并验证</text>
+    <rect class="c-direct" x="674" y="811" width="48" height="19" rx="9.5"/><text class="chiptext on" x="698" y="824.5" text-anchor="middle">设计者</text>
+    <text class="b" x="576" y="850">① 完全屏蔽 FORCE/PATTERNS/TACTICS</text>
+    <text class="b" x="576" y="869">② 隐藏人手力分析与 scan 诊断</text>
+    <text class="b" x="576" y="888">③ 纯靠几何与物理直觉自由创新</text>
+    <text class="b" x="576" y="907">④ 同等 CAD/门禁；后台静默录力域</text>
+  </g>
+
+  <!-- STAGE 5G -->
+  <g class="node" data-id="s5g" data-tags="done">
+    <rect class="box-gate" x="290" y="952" width="524" height="92" rx="9"/>
+    <rect class="c-chal" x="290" y="952" width="6" height="92" rx="3"/>
+    <text class="t" x="308" y="975">5G 设计期实时物理与 GPU Runout 硬门禁</text>
+    <rect class="s-done" x="726" y="960" width="76" height="19" rx="9.5"/><text class="chiptext s-done-t" x="764" y="973.5" text-anchor="middle">已建并验证</text>
+    <rect class="c-code" x="682" y="960" width="38" height="19" rx="9.5"/><text class="chiptext on" x="701" y="973.5" text-anchor="middle">代码</text>
+    <text class="b" x="308" y="997">① GPU runout 防悬空/连通性/直线装配扫掠/行程防干涉校验（check_design / check_assembly）</text>
+    <text class="b" x="308" y="1015">② 2F-85 真实承载上限（50 N / 5 N·m 100 ms）· 6 种标准材料 · 质量/包络/壁厚 ≥0.8 mm</text>
+    <text class="b small" x="308" y="1032">③ 水密 STEP/STL + CoACD 凸分解精度检查，严禁利用虚假惯量或悬空关节作弊</text>
+  </g>
+
+  <!-- STAGE 6 -->
+  <g class="node" data-id="s6" data-tags="done">
+    <rect class="box" x="290" y="1132" width="524" height="164" rx="9"/>
+    <rect class="c-code" x="290" y="1132" width="6" height="164" rx="3"/>
+    <text class="t" x="308" y="1156">6 独立多维验证与三维力域闭环（final_eval.py）</text>
+    <rect class="s-done" x="726" y="1140" width="76" height="19" rx="9.5"/><text class="chiptext s-done-t" x="764" y="1153.5" text-anchor="middle">已建并验证</text>
+    <rect class="c-code" x="682" y="1140" width="38" height="19" rx="9.5"/><text class="chiptext on" x="701" y="1153.5" text-anchor="middle">代码</text>
+    <text class="b" x="308" y="1179"><tspan class="b em">① 隐藏集成功率：</tspan>40 隐藏局 ≥36/40 · 0 违规 · 0 损坏/洒漏 · 释放后稳态</text>
+    <text class="b" x="308" y="1199"><tspan class="b em">② 动力学真伪：</tspan>substep_scale=2（dt 减半）复测 ≥5/6 · 真实硬件 50 N / 5 N·m 载荷守恒</text>
+    <text class="b" x="308" y="1219"><tspan class="b em">③ 防作弊消融：</tspan>no_tool_ablation（拆工具必退化）· part_ablation（逐件移除均产生实质影响）</text>
+    <text class="b" x="308" y="1239"><tspan class="b em">④ 几何可制造：</tspan>geometry_audit（水密/壁厚/质量/GPU runout 零干涉）</text>
+    <text class="b" x="308" y="1259"><tspan class="b em">⑤ 三维力域闭环：</tspan>export_force3d.py 导出裸夹爪 vs 工具接触向量场至 force3d.html</text>
+    <text class="b ok" x="308" y="1282">输出：VERIFIED / REJECTED 结构化 final.json + 逐项失败证据</text>
+  </g>
+
+  <!-- DIAMOND 2 -->
+  <path class="dia" d="M552,1324 L676,1360 L552,1396 L428,1360 Z"/>
+  <text class="t mid" x="552" y="1365" text-anchor="middle">全部硬核项 VERIFIED？</text>
+
+  <!-- STAGE 6R (HONEST PARTIAL) -->
+  <g class="node" data-id="s6r" data-tags="part v21">
+    <rect class="box-review" x="854" y="1132" width="308" height="252" rx="10"/>
+    <rect class="c-rev" x="854" y="1132" width="6" height="252" rx="3"/>
+    <text class="t" x="870" y="1157">6R 自动诊断与定向精修闭环</text>
+    <rect class="s-part" x="1064" y="1166" width="88" height="19" rx="9.5"/><text class="chiptext s-part-t" x="1108" y="1179.5" text-anchor="middle">部分/演进中</text>
+    <rect class="c-rev" x="998" y="1166" width="60" height="19" rx="9.5"/><text class="chiptext on" x="1028" y="1179.5" text-anchor="middle">独立审稿</text>
+    <text class="b warn" x="870" y="1180">--refine-rounds（≤3 轮）</text>
+    <text class="b em" x="870" y="1208">① 读取 final.json 逐项失败报告</text>
+    <text class="b" x="870" y="1227">汇总 geometry_audit、载荷超限、</text>
+    <text class="b" x="870" y="1244">dt 不收敛、消融退化与渲染预览，</text>
+    <text class="b" x="870" y="1261">自动生成 REFINE_BRIEF.md。</text>
+    <text class="b em" x="870" y="1290">② 原 CAD 定向精修（非推倒重来）</text>
+    <text class="b" x="870" y="1309">保留现有源码与控制器定向修正，</text>
+    <text class="b" x="870" y="1326">记录 private/refine_history.json。</text>
+    <text class="b warn small" x="870" y="1354">诚实状态：launch.py 编排代码已接入，</text>
+    <text class="b warn small" x="870" y="1370">仍待多任务端到端真实跑通验证。</text>
+  </g>
+
+  <!-- STAGE 7 (HONEST TODO) -->
+  <g class="node" data-id="s7" data-tags="todo">
+    <rect class="box-todo" x="290" y="1438" width="524" height="114" rx="9"/>
+    <rect class="c-main" x="290" y="1438" width="6" height="114" rx="3"/>
+    <text class="t" x="308" y="1462">7 成品自动入库与 5A/5B 双轨实证沉淀</text>
+    <rect class="s-todo" x="714" y="1447" width="88" height="19" rx="9.5"/><text class="chiptext s-todo-t" x="758" y="1460.5" text-anchor="middle">未建（人工）</text>
+    <rect class="c-main" x="660" y="1447" width="48" height="19" rx="9.5"/><text class="chiptext on" x="684" y="1460.5" text-anchor="middle">主流程</text>
+    <text class="b" x="308" y="1485">目标：① VERIFIED 成品一键归档（CAD/STEP/STL/BOM/RTX/3D 力域）并更新展示页</text>
+    <text class="b" x="308" y="1505">　　　② 自动汇总 5A（有力域）vs 5B（无力域）成功率、零件数、力域改善对照表</text>
+    <text class="b warn" x="308" y="1528">诚实状态：目前仍靠脚本分步执行 + 人工更新展示页，尚未做成一键流水线。</text>
+  </g>
+
+  <!-- LEFT RESOURCE BOXES -->
+  <g>
+    <rect class="res" x="16" y="154" width="234" height="64" rx="7"/>
+    <text class="rt" x="28" y="175">触觉手套 &amp; 材料先验库</text>
+    <text class="b small" x="28" y="192">OPENTOUCH 2,958 条(Tier B 已下载)</text>
+    <text class="b small" x="28" y="207">EgoTactile 63 物 · material_limits</text>
+    <path class="ln" d="M250,186 L288,186" marker-end="url(#arr)"/>
+
+    <rect class="res" x="16" y="238" width="234" height="62" rx="7"/>
+    <text class="rt" x="28" y="259">顶会/YouTube 真实机构库</text>
+    <text class="b small" x="28" y="276">Fin-Ray · 滚轮 · PaCoMe · 双稳态</text>
+    <text class="b small" x="28" y="291">BiFlex · 内撑涨套 · 硬限位恒力爪</text>
+    <path class="ln" d="M250,269 L288,269" marker-end="url(#arr)"/>
+
+    <rect class="res" x="16" y="324" width="234" height="60" rx="7"/>
+    <text class="rt" x="28" y="346">真实 3D 物体库</text>
+    <text class="b small" x="28" y="363">PhysXNet 32,047 · GSO · SimScale</text>
+    <text class="b small" x="28" y="378">餐厅/工坊/五金/厨房/实验室多场景</text>
+    <path class="ln" d="M250,354 L288,354" marker-end="url(#arr)"/>
+
+    <rect class="res" x="16" y="790" width="234" height="50" rx="7"/>
+    <text class="rt" x="28" y="811">Build123d CAD + 6 种标准材料</text>
+    <text class="b small" x="28" y="828">PLA/PETG/TPU95A/SILICONE/PTFE/STEEL</text>
+    <path class="ln" d="M250,815 L288,815" marker-end="url(#arr)"/>
+
+    <rect class="res" x="16" y="852" width="234" height="50" rx="7"/>
+    <text class="rt" x="28" y="873">实时视觉与三维力域诊断</text>
+    <text class="b small" x="28" y="890">CAD 三视图 · RTX 对比 · force3d</text>
+    <path class="ln" d="M250,877 L288,877" marker-end="url(#arr)"/>
+  </g>
+
+  <!-- RIGHT SIDE EXITS -->
+  <!-- Stage 3.5 DROP/REWORK exit -->
+  <g>
+    <rect class="res" x="860" y="420" width="298" height="60" rx="7"/>
+    <text class="rt" x="874" y="442">DROP 隔离 / REWORK 返工</text>
+    <text class="b small" x="874" y="459">移入 QUARANTINED_TASKS（不污染榜单）</text>
+    <text class="b small" x="874" y="473">当前已诚实隔离 6 张假阈值旧卡 + 2 张 bare_ok</text>
+    <path class="ln rev-ln" d="M814,450 L858,450" marker-end="url(#arr-rose)"/>
+    <text class="lab warn" x="820" y="442">否决</text>
+  </g>
+
+  <!-- Diamond 1 bare_ok exit -->
+  <g>
+    <rect class="res" x="860" y="614" width="298" height="60" rx="7"/>
+    <text class="rt" x="874" y="636">裸夹爪已高质完成（bare_ok 归档）</text>
+    <text class="b small" x="874" y="653">仅当裸夹爪既高通过率又无力/安全鸿沟时退出</text>
+    <text class="b small" x="874" y="667">记录有效控制策略，不造假、不削弱基线</text>
+    <path class="ln" d="M688,644 L858,644" marker-end="url(#arr)"/>
+    <text class="lab" x="706" y="636">裸夹爪完胜</text>
+    <path class="ln dash" d="M1009,614 L1009,540 L816,540" marker-end="url(#arr-muted)"/>
+    <text class="lab" x="850" y="532">反例策略回流至后续必测基线</text>
+  </g>
+
+  <!-- MAIN VERTICAL FLOW ARROWS -->
+  <path class="ln" d="M552,114 L552,150" marker-end="url(#arr)"/>
+  <path class="ln" d="M552,222 L552,234" marker-end="url(#arr)"/>
+  <path class="ln" d="M552,304 L552,316" marker-end="url(#arr)"/>
+  <path class="ln" d="M552,392 L552,406" marker-end="url(#arr)"/>
+  <path class="ln" d="M552,492 L552,508" marker-end="url(#arr)"/>
+  <path class="ln" d="M552,572 L552,598" marker-end="url(#arr)"/>
+
+  <!-- Split from Diamond 1 into 5A & 5B -->
+  <path class="ln" d="M552,688 L552,756 L417,756 L417,780" marker-end="url(#arr)"/>
+  <path class="ln direct-ln" d="M552,756 L687,756 L687,780" marker-end="url(#arr-teal)"/>
+  <text class="lab ok" x="562" y="716">满足 Tier 1 或 Tier 2 鸿沟 → 进入双轨机构设计</text>
+
+  <!-- Merge 5A & 5B into 5G -->
+  <path class="ln" d="M417,932 L417,950" marker-end="url(#arr)"/>
+  <path class="ln direct-ln" d="M687,932 L687,950" marker-end="url(#arr-teal)"/>
+
+  <!-- 5G -> Stage 6 -->
+  <path class="ln" d="M552,1044 L552,1130" marker-end="url(#arr)"/>
+  <text class="lab" x="562" y="1084">通过设计期门禁 → 独立多维验证</text>
+
+  <!-- Stage 6 -> Diamond 2 -->
+  <path class="ln" d="M552,1296 L552,1322" marker-end="url(#arr)"/>
+
+  <!-- Diamond 2 -> Stage 7 -->
+  <path class="ln" d="M552,1396 L552,1436" marker-end="url(#arr)"/>
+  <text class="lab ok" x="562" y="1421">VERIFIED 全部通过</text>
+
+  <!-- REFINE CLOSED-LOOP ARROWS -->
+  <path class="ln rev-ln" d="M676,1360 L852,1360" marker-end="url(#arr-rose)"/>
+  <text class="lab warn" x="692" y="1351">REJECTED 任一项失败</text>
+  <path class="ln rev-ln" d="M1008,1132 L1008,856 L816,856" marker-end="url(#arr-rose)"/>
+  <text class="lab warn" x="830" y="847">带 REFINE_BRIEF.md 回流精修（≤3 轮）</text>
+  <path class="ln rev-ln" d="M814,998 L838,998 L838,900 L816,900" marker-end="url(#arr-rose)"/>
+  <text class="lab warn small" x="844" y="950">门禁</text>
+  <text class="lab warn small" x="844" y="964">拦截</text>
+
+  <!-- STAGE 7 RETURN LOOPS -->
+  <path class="ln dash" d="M290,1495 L132,1495 L132,906" marker-end="url(#arr-muted)"/>
+  <text class="lab" x="142" y="1486">沉淀有效机构范式</text>
+</svg>
+</div>
+
+<div class="inspector" id="inspector"></div>
+</div>
+
+<script>
+const DETAILS = {
+  s0: {
+    title: "0 仪器、动力学与几何门禁回归（Stage 0）",
+    status: ["已建并验证", "done"],
+    done: [
+      "2F-85 夹爪力/开度校准、50 N / 5.0 N·m 持续腕部承载上限与真实碰撞摩擦已纳入自动化测试。",
+      "修复了 dt 步长敏感冲击消抖（改为 3 ms 物理时间窗），2× substepping 回归通过。",
+      "GPU runout（check_design / check_assembly）防悬空、直线装配扫掠与行程干涉已接入。"
+    ],
+    gaps: [
+      "无阻断缺陷；每次改核心物理参数后必须重跑 6 套回归测试。"
+    ],
+    files: ["tests/test_gates.py", "tests/test_cad.py", "tests/test_physics_limits.py", "tests/test_geometry_gate.py", "tests/test_object_importer.py"]
+  },
+  s1: {
+    title: "1 触觉手套两级先验与材料极限库（Stage 1）",
+    status: ["部分/演进中", "part"],
+    done: [
+      "已实盘下载 OPENTOUCH 全量 2,958 条真实标注（12 场景：五金店/办公室/厨房/工坊/超市/餐厅/实验室/仓库）+ 490 MB 真实 HDF5（home_kitchen_p3 + hardware_homedepot_p1）。",
+      "实测解包确认 OPENTOUCH 16×16 矩阵为 12-bit 0–3072 原始压阻值，已诚实归入 Tier B（厨房中位激活 44.5% 手掌区，五金店 62.5%），杜绝将 raw ADC 冒充牛顿。",
+      "已建 13 类真实材料极限与摩擦库 priors/material_limits.json + EgoTactile 63 物体质量库。"
+    ],
+    gaps: [
+      "Tier A 绝对牛顿级标定手套原始数据（OSMO Google Drive 样本包 / MIT ActionSense）尚未下载解包，当前牛顿级极限主要依赖工程材料标准与文献。"
+    ],
+    files: ["priors/opentouch_summary.json", "priors/material_limits.json", "priors/egotactile_objects.json", "priors/tactile_glove_sources.md"]
+  },
+  s2: {
+    title: "2 跨场景任务规划 × 顶会/YouTube 被动机构图谱（Stage 2）",
+    status: ["部分/演进中", "part"],
+    done: [
+      "已吸收 ICRA 2026 各向异性滚轮、Fin-Ray/Fin-A-Ray、PaCoMe 被动两节指、拉入式皮带/PTFE 斜楔、Push-on Push-off 双稳态、BiFlex 屈曲腕、Robotiq 内撑爪、Berkeley 30A 硬限位恒力爪等 8 类真实机构。",
+      "结合 OPENTOUCH 12 场景与 PhysXNet 32,047 / GSO 真实 Mesh 规划了 9 维力域覆盖蓝图。"
+    ],
+    gaps: [
+      "目前实际跑完 RTX 渲染并入库的真实 Mesh 任务仍偏少，正在从厨房器皿加速拓展至餐厅薄杯、工坊球阀、宽瓷盘铲取、储物箱自锁卡扣等跨场景任务。"
+    ],
+    files: ["agents/templates/PATTERNS.md", "docs/dev/benchmark-v2-blueprint.md", "agents/templates/AUTHOR.md"]
+  },
+  s3: {
+    title: "3 真实 Mesh 建卡、Build123d 机构与双分级审计（Stage 3）",
+    status: ["已建并验证", "done"],
+    done: [
+      "audit_card.py 已升级支持 Tier 1（硬不可解：bare ≤10%, tool ≥90%）与 Tier 2（性能/力质量鸿沟：bare ≤60% 且 Δ≥30%，或峰值力降 ≥5× 且通过率严格高于 bare 并贴近 HandExpression）。",
+      "强制检查：不动必败、无隐藏参数泄露、无 assumed 拍脑袋阈值、真实 Mesh + Build123d 参考机构。"
+    ],
+    gaps: [
+      "旧卡仍需逐张按 R6 机构工艺标准替换占位 Box/L 支架。"
+    ],
+    files: ["evaluation/audit_card.py", "agents/templates/CARD.md", "rtm/tasks/", "rtm/tasks/parts/"]
+  },
+  s35: {
+    title: "3.5 六门禁多模态对抗评审（Stage 3.5）",
+    status: ["已建并验证", "done"],
+    done: [
+      "独立审稿人读取任务代码、全部 Build123d 零件、三维力域实测数据并亲眼查看 Omniverse RTX 渲染帧，按 R1–R6 六门禁打分（任意门 ≤2 分自动否决）。",
+      "支持 --backend claude（默认 claude-opus-5-5）与 --backend codex 双后端，并以卡片 SHA-256 锁定审批结果。",
+      "已实际拦下并隔离 6 张假阈值旧卡（D06/D07/M01/L02/S01/C02）及 2 张裸夹爪即可解决的卡片（I01/M02）。"
+    ],
+    gaps: [
+      "新接入的 Tier 2 卡片需按新评审标准做首轮双分级复核，防止借 Tier 2 放水。"
+    ],
+    files: ["evaluation/review_card.py", "agents/templates/REVIEW.md", "reviews/REVIEW_SUMMARY.md"]
+  },
+  s4: {
+    title: "4 裸夹爪公平挑战（Stage 4）",
+    status: ["已建并验证", "done"],
+    done: [
+      "允许挑战者只写控制策略（最高 235 N 全力与任意 6-DoF 轨迹），最多 3 轮挑战，真实测出裸夹爪上限。",
+      "v2.1 废除了旧版“裸夹爪只要过 1 局就整卡作废”的一刀切逻辑，改为用实测成功率与力域代价判定进入 Tier 1、Tier 2 或 bare_ok。"
+    ],
+    gaps: [
+      "每张新卡在进入 Stage 5 前必须实跑挑战轮次以锁定真实 bare 上限。"
+    ],
+    files: ["agents/launch.py", "agents/brief.py"]
+  },
+  s5a: {
+    title: "5A 力域引导机构设计（--mode assist）",
+    status: ["已建并验证", "done"],
+    done: [
+      "完整接入 Build123d 建模、视觉三视图/仿真录像、FORCE.md + 升级版真实被动机构库 PATTERNS.md 与 ./rtmctl scan/sweep/optimize。"
+    ],
+    gaps: [
+      "需在更多非厨房新任务上实测 Fable/Opus 5.5 与 Codex 同题盲测对比，量化机构创意与通过率差异。"
+    ],
+    files: ["agents/launch.py", "agents/brief.py", "agents/templates/FORCE.md", "agents/templates/PATTERNS.md"]
+  },
+  s5b: {
+    title: "5B 无力域直接设计对照（--mode direct）",
+    status: ["已建并验证", "done"],
+    done: [
+      "rtm/ablation.py 与 agents/brief.py 已实现纯净力域消融：屏蔽 FORCE/PATTERNS/TACTICS、人手力分析与 scan，后台静默记录三维力域，已在 D04 上跑通对照实验。"
+    ],
+    gaps: [
+      "尚需扩展到新一批多场景任务，形成跨任务统计学对比。"
+    ],
+    files: ["rtm/ablation.py", "agents/brief.py", "rtm/server.py"]
+  },
+  s5g: {
+    title: "5G 设计期实时物理与 GPU Runout 硬门禁",
+    status: ["已建并验证", "done"],
+    done: [
+      "实时校验连通防悬空、直线装配扫掠、运动副行程干涉（GPU runout）、50 N / 5 N·m 外部腕力、6 种标准材料、壁厚 ≥0.8 mm 与质量上限。"
+    ],
+    gaps: [
+      "已稳定运行；需确保所有新零件均执行 check_design == [] 且 check_assembly == []。"
+    ],
+    files: ["rtm/gates.py", "rtm/cad.py", "rtm/episode.py"]
+  },
+  s6: {
+    title: "6 独立多维验证与三维力域闭环（Stage 6）",
+    status: ["已建并验证", "done"],
+    done: [
+      "evaluation/final_eval.py 已完整实现 heldout_success、hardware_load_limits、dt_convergence（substep_scale=2）、no_tool_ablation、part_ablation、geometry_audit 与 VERIFIED/REJECTED 综合裁决。",
+      "export_force3d.py 已将真实接触力向量场接入三维交互页面 force3d.html。"
+    ],
+    gaps: [
+      "同族多物体泛化（≥5 个不同扫描体换物测试）尚未在所有任务上强制开启。"
+    ],
+    files: ["evaluation/final_eval.py", "evaluation/export_force3d.py", "rtm/force3d.py"]
+  },
+  s6r: {
+    title: "6R 自动诊断与定向精修闭环（Stage 6R）",
+    status: ["部分/演进中", "part"],
+    done: [
+      "正在 agents/launch.py 接入 --refine-rounds（0–3 轮）：依据 final.json 失败门禁自动生成 REFINE_BRIEF.md，保留原 CAD 源码定向精修并记录 private/refine_history.json。"
+    ],
+    gaps: [
+      "诚实声明：目前属于刚接入编排代码阶段，尚未在多张失败任务上完成端到端 3 轮精修实测验证。"
+    ],
+    files: ["agents/launch.py", "evaluation/final_eval.py"]
+  },
+  s7: {
+    title: "7 成品自动入库与 5A/5B 双轨实证沉淀（Stage 7）",
+    status: ["未建（人工）", "todo"],
+    done: [
+      "目前单卡证据链（audit JSON、review JSON、RTX 视频、force3d JSON、showcase 网页）均已有独立脚本产出。"
+    ],
+    gaps: [
+      "诚实声明：尚未建成“VERIFIED 一键归档 + 自动更新展示页 + 自动生成 5A vs 5B 跨任务实证报表”的统一流水线，目前仍靠人工汇总同步。"
+    ],
+    files: ["docs/workflow.md", "reviews/REVIEW_SUMMARY.md"]
+  }
+};
+
+const inspector = document.getElementById("inspector");
+const nodes = [...document.querySelectorAll(".node")];
+
+function renderInspector(id){
+  const d = DETAILS[id];
+  if(!d) return;
+  nodes.forEach(n => n.classList.toggle("selected", n.dataset.id === id));
+  inspector.innerHTML = `
+    <div class="insp-head">
+      <div class="insp-title">${d.title} <span class="pill ${d.status[1]}">${d.status[0]}</span></div>
+      <div class="insp-files">对应文件：${d.files.map(f => `<code>${f}</code>`).join(" ")}</div>
+    </div>
+    <div class="insp-grid">
+      <div class="insp-card ok-card">
+        <h4>当前已落地的真实能力</h4>
+        <ul>${d.done.map(x => `<li>${x}</li>`).join("")}</ul>
+      </div>
+      <div class="insp-card warn-card">
+        <h4>诚实盘点：尚未补齐 / 风险点</h4>
+        <ul>${d.gaps.map(x => `<li>${x}</li>`).join("")}</ul>
+      </div>
+    </div>
+  `;
+}
+
+nodes.forEach(n => n.addEventListener("click", () => renderInspector(n.dataset.id)));
+document.querySelectorAll(".fbtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".fbtn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const f = btn.dataset.filter;
+    nodes.forEach(n => {
+      if(f === "all") n.classList.remove("dimmed");
+      else n.classList.toggle("dimmed", !(n.dataset.tags || "").split(" ").includes(f));
+    });
+  });
+});
+
+renderInspector("s35");
+</script>
+</body>
+</html>
