@@ -1,0 +1,841 @@
+{
+  "tasks": [
+    {
+      "task_id": "A01_simscale_pot_to_cooktop",
+      "file": "A01_simscale_pot_to_cooktop.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 10,
+      "total_mass_g": 30.22,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Lift the filled stainless-steel cooking pot (`cooking_pot`, real SimScale mesh cooking_pot_000000 at 0.55x scale, mass ~1.20 kg) from the table at nominal XY = (0.000, -0.105) m, carry it level 210 mm onto the induction cooktop (`induction_cooktop`, real SimScale mesh induction_cooktop_000000 at 0.60x scale, burner deck z = 31.1 mm) at XY = (0.000, +0.105) m, and release cleanly. The pot body is 127 mm wide with two opposing horizontal ear handles along world +/-Y spanning 167 mm outer-to-outer (|y| = 63.4..83.5 mm, underside z = 99.4 mm, top z = 112.4 mm, width along X = 45.6 mm). Tilting the pot past 15 deg spills its contents; it must stay upright (<= 8 deg) on the cooktop after release."
+    },
+    {
+      "task_id": "A02_gso_bowl_transfer",
+      "file": "A02_gso_bowl_transfer.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 14,
+      "total_mass_g": 58.68,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Lift the filled glazed ceramic soup bowl (`ceramic_bowl`, real-scanned GSO mesh Cole_Hardware_Bowl_Scirocco_YellowBlue, 114.8 mm rim diameter, 61.9 mm tall, 0.42 kg filled) from nominal XY = (0.000, -0.095) m, carry it level 190 mm onto the cork coaster at XY = (0.000, +0.095) m (top z = 5 mm), and release it upright on its stoneware foot ring. The bowl flares outward from r = 23.4 mm at the foot ring to r = 57.4 mm (114.8 mm diameter) at the rim, exceeding the bare 2F-85's 85 mm opening. Filled with 196.3 mL of soup (z_fill = 48.3 mm, 13.2 mm freeboard below the 61.5 mm inner rim lip), an effective tilt under gravity + acceleration past 14.34 deg overflows the rim, any finger/tool entry into the dynamic occupied liquid volume contaminates the soup, and hard-drop impact against the rigid tabletop above 60 N chips the stoneware."
+    },
+    {
+      "task_id": "A03_simready_fuse_extract",
+      "file": "A03_simready_fuse_extract.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Extract the blue 15 A MINI/ATM blade fuse (SimReady assembly_blade_fuse_box scaled 0.74x to SAE J2077 / ISO 8820-3 Type F high-density MINI bay spacing, mounted fixed in the vehicle panel, cover already open, OEM fuse puller missing) straight up out of its live fuse bay and set it down in the ESD parts tray on the bench (inner floor 50 x 40 mm centred at (0.085, 0.062) m, 3 mm floor, 10 mm walls). The fuse box stands within +/-2 mm of nominal XY; the target fuse head (14.13 x 3.77 x 1.87 mm, long side along X, top at Z = 24.35 mm, 0.53 mm shoulder above a 2.71 mm body) is near (+9.35, +10.30) mm. Every fuse head stands at the same height. Its live neighbours are 5.15 mm away across -Y (7.5 A fuse) and 4.56 mm away across -X (10 A fuse) — both narrower than Robotiq 2F-85's real 6.60 mm fingertip; +X and +Y are open. The blade terminals hold the fuse with 6-11 N (hidden) while its blades are in the holder (first 4.29 mm of pull); after that it is free. An RTM-QC2 tool dock on the bench (bay at (-0.165, 0.000) m) holds two quick-change cartridges carrying printed PETG slim fuse-puller jaws (2.8 mm tip thickness), and a 20 x 20 x 64 mm datum pin stands at (-0.100, -0.085) m. Success: target fuse lifted >= 14.0 mm for 0.30 s and then rests in the ESD tray, still (< 5 mm/s) and untouched, for 0.30 s, while no neighbouring fuse is lifted > 0.30 mm or pushed sideways > 5.0 N (10 ms average; downward contact on seated neighbours is exempt), and the housing never takes > 35 N from the robot or tool; if a cartridge leaves the dock it must be mounted (verify_qc_mounted held 0.2 s) and parked again (verify_qc_unmounted held 0.5 s, zero robot contact). Maximum rated 2F-85 finger push/pull force is 50 N."
+    },
+    {
+      "task_id": "A04_gso_casserole_level_lift",
+      "file": "A04_gso_casserole_level_lift.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 4,
+      "total_mass_g": 107.54,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Lift the full blue 3 qt Corningware oblong casserole dish (scanned GSO mesh, 368.5 x 223.2 x 71.5 mm, glazed ceramic), just taken cold from the fridge, straight up by at least 40 mm and hold it there for 1.0 s, keeping it level. The dish rests on the bench centred within +/-3 mm of XY = (0, 0) with its long axis along X (yaw within +/-2 deg). Its two end handles are 8-9 mm thick tabs whose tips are at X = -183.3 / +185.2 mm and whose undersides are 59.5 mm above the bench, with open space underneath; the rim is 65.8-68.2 mm high and the cavity is 307 x 201 mm at the top. It holds 1.55-2.10 kg (hidden) of cooked filling up to 52 mm above the bench, 13.8 mm below the lowest rim: pitching it more than 5.1 deg about its short axis or rolling it more than 7.8 deg about its long axis spills it, and no finger or tool may enter the filling. Dish and filling weigh 32-37 N; the glaze is damp with condensation. The gripper is rated for 50 N of sustained push/pull and 5 N m of sustained wrist torque."
+    },
+    {
+      "task_id": "A05_simscale_mug_tree_hang",
+      "file": "A05_simscale_mug_tree_hang.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Hang the freshly washed stoneware mug (SimScale mug_teacup_000125, tapered body 96.5 mm OD at its solid base to 102.4 mm at the rim, 123 mm tall, resting rim-down on the drying mat near XY = (0.000, -0.095) m with its side handle pointing +X) onto the open lower -X peg of the occupied wooden mug tree (SimScale mug_tree_000009 at XY = (0.140, 0.075) m, rotated 180 deg about Z so the lower peg extends toward -X from X = 0.126 m down to its tip at X = 0.059 m, Z = 0.154 m, sloped 29.6 deg upward). Four other mugs already hang on the upper and middle pegs; the upper -X mug overhangs the open lower peg with only 21.8 mm vertical clearance above the peg tip. Keep the sanitized drinking rim (top 10 mm) and interior cavity free of robot/tool contact (FDA Food Code 4-904.11(A)). The four pre-racked sanitized mugs may be brushed, but the robot/tool must not touch their top 12 mm lip-contact zone (FDA Food Code 4-904.11(A)), must not push any of them more than 12 mm from its settled pose or off its peg, and neither the robot/tool nor the carried mug may strike one with a normal force of 50 N or more (glazed-ceramic chip prior, priors/material_limits.json). Do not drop the stoneware mug and keep the free-standing tree upright (<= 12 deg). Success: the handle loop is threaded on the open peg (loop centre within +/-12 mm of the peg axis), the open peg carries at least 55 % of the mug's weight, the tree's base disc is touched at most on its outer rim (r >= 55 mm, <= 45 % of the weight), the mug is >= 12 mm off the bench and at rest, and this holds for 2.0 s with the robot clear of the mug (no contact, pinch point >= 100 mm from the mug). An RTM-QC2 tool dock at (-0.165, 0.000) m holds two quick-change cartridges carrying contoured PETG/SILICONE30A mug-body cradles, and a 20 x 20 x 64 mm datum pin stands at (-0.100, -0.150) m; if cartridges are taken from the dock they must be mounted (verify_qc_mounted held 0.2 s) and parked again (verify_qc_unmounted held 0.5 s, no robot contact)."
+    },
+    {
+      "task_id": "A07_gso_router_carton_transfer",
+      "file": "A07_gso_router_carton_transfer.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Lift the sealed retail carton of a Netgear R8000 Wi-Fi router (scanned GSO mesh Netgear_Nighthawk_X6_AC3200_TriBand_Gigabit_Wireless_Router, 374.4 x 97.8 x 294.4 mm) from where it stands on its 374 x 98 mm end, its long side along X, centred near (0.120, -0.130) m (within +/-4 mm and +/-3 deg), at least 60 mm above the scale deck's height and hold it there, upright within 15 deg, for 1.0 s; then set it down upright (within 5 deg) on the 400 x 150 mm deck of the shipping scale centred at (0.120, 0.130) m, 45 mm above the bench, with its centre within 25 mm of the deck's centre, and leave it there untouched for 0.5 s. It must never tilt more than 15 deg or fall while off the bench. The carton weighs 1.9-2.4 kg (hidden); its printed board grips silicone with friction 0.74-0.84 and slides on the bench and deck at 0.25-0.45 (hidden). An RTM-QC2 tool dock on the bench (bay at (-0.165, 0.000) m) holds two quick-change cartridges carrying silicone-lined carton jaws, and a 20 x 20 x 64 mm datum pin stands at (-0.165, 0.220) m; if a cartridge is taken from the dock it must be mounted (rtm.quickchange.verify_qc_mounted held 0.2 s) and parked again (verify_qc_unmounted held 0.5 s, no robot contact). The gripper opens to 85 mm; it is rated for 50 N of sustained push/pull and 5 N m about the fingertip x and y axes, 3 N m about its own axis."
+    },
+    {
+      "task_id": "A08_gso_retail_box_shelf_stock",
+      "file": "A08_gso_retail_box_shelf_stock.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "A sealed retail paperboard carton (`GSO :: U_By_Kotex_Sleek_Regular_Unscented_Tampons_36_Ct_Box`, 92.45 mm narrow aisle-facing X width x 109.76 mm Y depth x 146.45 mm Z height visual; 93.4 x 110.9 x 147.96 mm CoACD collision hull; hidden mass 0.20-0.27 kg) sits upright on a flat 2.0 mm receiving mat at (0.115, -0.055) m with hidden +/-5 mm XY and +/-4 deg yaw perturbation. Pick it without denting the paperboard (> 25 N/jaw while lifted), colliding with the retail shelf bay (> 2 N box / > 5 N hand), or exceeding Robotiq 2F-85 section 5.2.4 per-axis wrist limits (|Mx|,|My| <= 5.0 N m, |Mz| <= 3.0 N m), lift >= 60 mm level (<= 15 deg tilt) for >= 1.0 s, carry +220 mm along +Y, and insert horizontally into the 65 mm elevated retail gondola shelf bay at (0.115, +0.165) m under a full 180 mm-clearance overhead shelf (Z_bot = 245 mm) and between adjacent shelf dividers/neighbor facings leaving only a 14.0 mm lateral gap per side (slot width 121.4 mm). Stock squarely upright (<= 20 mm XY, <= 5 deg tilt, <= 6 deg yaw, untouched and stationary >= 0.5 s). All three box dimensions (92.5, 109.8, 146.5 mm) exceed the bare 2F-85 opening (84.8 mm). Tooling hardware: permanent M3 PETG RTM-QC2 receiver shoes on left_pad & right_pad plus a standard 1-bay benchtop RTM-QC2 dock at (-0.165, 0.000) m holding two free dynamic cartridges carrying slim CF_NYLON jaws (`rtm/tasks/parts/a08_qc2_box_jaw.py`, CHARCOAL_MATTE, 48.0 x 23.5 x 29.5 mm, 8.22 g sim / 10.24 g solid, 6.5 mm outer wall beyond carton face, PRINT_READY) with bonded 2.0 mm cast SILICONE30A liners (`rtm/tasks/parts/a08_qc2_box_liner.py`, SAFETY_AMBER, 46.0 x 2.0 x 20.5 mm = 943 mm^2, 2.02 g, 114.6 mm = 2*(49.3+8.0) mm open inner span, PRINT_READY). A 20 x 20 x 64 mm datum calibration pin stands at (-0.100, -0.150) m. Any cartridges taken from the dock must pass 5-factor verify_qc_mounted during the lift and 5-factor verify_qc_unmounted at completion."
+    },
+    {
+      "task_id": "A09_simready_can_pull_tab",
+      "file": "A09_simready_can_pull_tab.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Open the Stay-On Tab (SOT) of a free-standing filled 355 mL aluminum soda can on the bench (NVIDIA SimReady food_beverage_can_d01 with articulated ISO 202 pull-tab and score panel). Fracture the score line (pop >= 20 deg against 0.22-0.34 N m resistance), lift the pull-tab to >= 60 deg, and fold the score panel >= 50 deg downward into the can cavity, held untouched for 0.5 s after release while keeping the free-standing can upright on the bench (tilt <= 10 deg, sidewall force <= 65 N). Return any mounted RTM-QC2 cartridges to their dock bay."
+    },
+    {
+      "task_id": "C04_simready_pipette_dispense",
+      "file": "C04_simready_pipette_dispense.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 47,
+      "total_mass_g": 93.23,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Pick the upright 120 g lab micropipette (Rigyd SimReady lab_pipette) out of its U-fork bench stand at (-95, 0) mm and dispense into well E7 of the 96-well plate in the nest at the bench's +x side (well centre at (+95, 0) mm). Lower the tip into the well, within 3 mm of the well's axis and below its rim, press the thumb plunger to its first stop (at least 3.0 mm of its 3.4 mm travel, against 4.2-7.0 N, hidden) and hold it there for 0.25 s with the pipette within 20 deg of vertical, lift the tip out of the well before letting the plunger up, and return the pipette to its stand. Pressing the plunger anywhere but in the well, letting it up with the tip still in the well, moving the plate more than 1.5 mm, or pressing the tip-ejector button 0.8 mm or more fails the task."
+    },
+    {
+      "task_id": "C06_physxnet_wine_uncork",
+      "file": "C06_physxnet_wine_uncork.json",
+      "architecture_class": "scene_fixture",
+      "mounts_used": [
+        "world"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 136.36,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Pull the re-inserted cork out of the half-empty wine bottle (PhysXNet 3537, 69 mm diameter, 300 mm tall) standing loose on the bench within +/-1 mm of XY = (0, 0): lift the cork at least 40 mm out of the neck and hold it there for 0.5 s while the bottle stays standing (base within 8 mm of the bench, tilt <= 15 deg). The cork is 25.1 mm across and its top is 300 mm above the bench, 4 mm proud of the mouth lip (Z = 295.7 mm, wider than the cork); the neck is 25 mm across from Z = 232 mm and the shoulder widens to the 69 mm body by Z = 200 mm. The cork needs 28-38 N (hidden) to start moving and is free after 38 mm; the bottle weighs 0.60-0.90 kg (hidden). The gripper is rated for 50 N of sustained push/pull and 5 N m of sustained wrist torque."
+    },
+    {
+      "task_id": "C08_physxnet_flask_cap_open",
+      "file": "C08_physxnet_flask_cap_open.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "wrist",
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 12,
+      "total_mass_g": 156.96,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Pull the seated tapered rubber stopper out of the 500 mL conical borosilicate Erlenmeyer flask (PhysXNet 3624, 110.5 mm base diameter, 14.74 deg straight cone tapering to 23.5 mm at Z = 165.4 mm, flared neck rising to a 27.8 mm lip at Z = 195.1 mm) standing loose on the bench at any yaw and up to 10 mm from XY = (0, 0) in any direction: withdraw the stopper at least 34 mm out of the neck and hold it actively supported in the gripper for 0.5 s while the flask never lifts > 6 mm off the bench and never tilts > 12 deg at any point during extraction or hold. The stopper is 20.6 mm across at its top (Z = 200.0 mm), protrudes 4.9 mm proud of the glass lip, and sits 28.1 mm deep inside the neck with coupled axial-slide, twist, and +/-3.4 deg rocking mechanics. Stopper break-out force is 15-23 N (hidden, fading to 0.0 N over the 6.0 mm DIN 12871 1:10 taper release stroke so gravity drops an unheld stopper) and filled flask mass is 0.34-0.54 kg (hidden, 3.34-5.30 N weight). The 2F-85 gripper is rated for 50 N sustained push/pull and 5 N m sustained torque."
+    },
+    {
+      "task_id": "C10_physxnet_pump_bottle_dose",
+      "file": "C10_physxnet_pump_bottle_dose.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "wrist",
+        "left_pad"
+      ],
+      "total_parts": 13,
+      "total_mass_g": 268.42,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Unlock the shipping-locked lotion pump bottle (PhysXNet 3686, 76.6 x 104.5 x 220 mm HDPE body, 46.5 mm OD 33/410 collar, cantilevered 47.3 mm radius T-spout) standing loose on a smooth quartz counter (+/-10 mm XY, +/-10 deg yaw around XY = (14, 0) mm) beside a free 4K ceramic catch bowl at XY = (-98, 0) mm (115 mm rim OD): rotate the locked pump head >= 85 deg CCW against its hidden 0.20-0.98 N m breakaway lock-down torque (15 deg detent lug breakaway, then 0.14 N m running torque) so the spring-loaded head pops up (+13.2 mm) with the spout over the catch bowl, then depress the pump head >= 10.5 mm (against 1150-1550 N/m spring + 2.2 N seal drag) and hold >= 0.25 s to dispense a measured dose cleanly inside the bowl (spout radius <= 55.5 mm from bowl center). Keep the bottle upright (tilt <= 10 deg, base lift <= 6 mm), avoid overloading the PP spout (<= 110 N contact, <= min(3.0, 3*unlock_nm) N m stop torque) or crushing the HDPE bottle wall (<= 100 N), leave the bowl undisturbed (disp <= 6 mm, contact <= 1.5 N), and stay within Robotiq 2F-85 wrist ratings (<= 50 N, |Mx|,|My| <= 5 N m, |Mz| <= 3 N m)."
+    },
+    {
+      "task_id": "C12_simready_bit_driver_eject",
+      "file": "C12_simready_bit_driver_eject.json",
+      "architecture_class": "scene_fixture",
+      "mounts_used": [
+        "world"
+      ],
+      "total_parts": 12,
+      "total_mass_g": 434.39,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Eject the rear bit-storage cartridge (>= 55 mm out of 70 mm) from a free-lying real articulated SimReady multi-bit screwdriver (`assembly_bit_driver`, 227 g, 5 stored hex bits) against 18-30 N combined snap-clip detent + sleeve sliding friction without launching the tool off the bench."
+    },
+    {
+      "task_id": "C13_physxnet_flashlight_battery",
+      "file": "C13_physxnet_flashlight_battery.json",
+      "architecture_class": "scene_fixture",
+      "mounts_used": [
+        "world"
+      ],
+      "total_parts": 4,
+      "total_mass_g": 184.14,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Seat a free IEC LR20 D-cell battery (Ø34.2 x 61.5 mm, 139 g) into an unbolted Ø63.2 x 200 mm Type III hard-anodized aluminum cylindrical flashlight (PhysXNet 17827) standing head-down near (0.030, -0.035) m, then place and screw its O-ring-damped double-start M48x1.5 threaded tail cap tight (>= 210 deg CW against 0.55-0.95 N m fastening torque and 5.5-8.1 N conical contact spring force) so electrical contact stays closed for >= 0.25 s after the gripper clears. A general-purpose Ø40-75 mm bench V-block with wide-range log-spiral locking cam at (0.045, 0.135) m is bolted to the workplate in the fixture-enabled tool tier."
+    },
+    {
+      "task_id": "C14_simready_eyeglasses_stow",
+      "file": "C14_simready_eyeglasses_stow.json",
+      "architecture_class": "hybrid",
+      "mounts_used": [
+        "left_pad",
+        "right_pad",
+        "world"
+      ],
+      "total_parts": 5,
+      "total_mass_g": 155.71,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Fold both open 135 mm temples of a free-resting pair of articulated eyeglasses (NVIDIA SimReady misc_eyeGlasses_a01, 30.58 g, 0.020-0.045 N m ISO 12870 5-barrel hinges) to >= 72 deg each, stow the folded eyeglasses cleanly inside a free-resting hinged hard clamshell case (162 x 62 x 52 mm felt interior), close the hinged lid to <= 10 deg, and hold stably untouched for 0.5 s -- with ZERO optical lens contact across the 20.15 mm inter-lens nose-bridge span and <= 15.0 N frame contact force. Return any mounted RTM-QC2 cartridges to their benchtop dock bay."
+    },
+    {
+      "task_id": "D04_physxnet_jar_open",
+      "file": "D04_physxnet_jar_open.json",
+      "architecture_class": "object_adapter",
+      "mounts_used": [
+        "object:jar_lid"
+      ],
+      "total_parts": 5,
+      "total_mass_g": 34.98,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Loosen the thin-walled screw lid of a real plastic jar (PhysXNet 3773) by turning it 90 degrees counter-clockwise without denting the lid. The jar body is clamped upright on the table (height ~89 mm, body/shoulder outer radius ~47 mm). The lid body (`jar_lid`) has its local origin at z = 89.5 mm above the table (the neck seam) and is a real hollow thin-walled plastic shell (~2.3 mm wall thickness, height 30.8 mm in `jar_lid` frame): its lower cylindrical wall (local z = 0..20 mm) has outer radius 35.0..37.1 mm (nominal ~71.5 mm diameter, varying +/-3% per piece) and its top bevel (local z = 20..30.8 mm) tapers to outer radius 31.0..34.7 mm. The lid is smooth plastic (friction 0.55 against the gripper pads) and held by a 1.4 to 1.8 N m breakaway seal that drops to 0.25 N m after 30 degrees. Any single contact region pressing on the lid with more than 26 N (20 ms average) dents the lid."
+    },
+    {
+      "task_id": "D05_physxnet_jar_cap_assemble",
+      "file": "D05_physxnet_jar_cap_assemble.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 12,
+      "total_mass_g": 32.86,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Pick up the separate thin-wall polypropylene screw lid (`jar_lid`, free 6-DOF body, 71.24 mm OD, 1.18-1.4 mm skirt wall, 32 g) of a PhysXNet plastic jar (id 3773), carry it 130 mm to the clamped jar body (`jar_body`), seat it coaxially onto the 3-start helical threaded neck (r_xy <= 2.0 mm, tilt <= 3.0 deg), and screw it clockwise by at least 90 deg against 1.45-1.70 N m tightening torque so it passes a post-release 5.0 N upward pull-off retention test without exceeding the 22.0 N per-region thin-wall PP radial ovaling/denting limit (3 ms consecutive peak, no 20 ms averaging window). Lid starts near (0.000, -0.065) m, jar stands near (0.000, +0.065) m, and a benchtop RTM-QC2 tool dock sits at (-0.165, 0.000) m with a calibration datum pin at (-0.180, -0.185) m."
+    },
+    {
+      "task_id": "D08_simready_aviator_nut",
+      "file": "D08_simready_aviator_nut.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Unscrew the black knurled PBT coupling nut on the bulkhead-mounted M12x1 circular aviation connector by at least 90 deg counter-clockwise (seen from above) and hold it past 90 deg for 0.30 s. The connector's satin-nickel receptacle is bolted through a 3.0 mm brushed-aluminum bulkhead panel plate (top face Z = 36.7 mm, panel lock nut flush at Z = 36.7-39.7 mm). The coupling nut (OD 20.1 mm, Z = 41.0-52.4 mm, knurled band 42.0-49.0 mm) sits directly above the lock nut, with the mated plug body (Z = 55.0-95.7 mm, max radius 9.67 mm) and a 90-deg strain-relief cable exiting toward +X above it. The nut breaks loose at 0.90-1.80 N m (hidden: IEC 61076-2-101 0.60 N m rated tightening torque times a 1.5x-3.0x seized-thread/O-ring multiplier). Squeezing the PBT ring beyond its 26 um ISO 965-1 6H/6g pitch-diameter allowance physically binds the 60-deg fine thread in simulation (adding 4*mu_thread*F_excess*r_pitch to hinge frictionloss). Keep connector side load <= 35 N, plug body/bulkhead load <= 35 N, panel lock nut and cable gland rotation <= 5 deg, and Robotiq 2F-85 Z-axis finger moment <= 3.0 N m (manual section 5.2.4). If using the benchtop RTM-QC2 tool dock, mount the cartridges before turning and park them cleanly back in the dock before releasing."
+    },
+    {
+      "task_id": "D09_gso_protein_tub_lift",
+      "file": "D09_gso_protein_tub_lift.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Lift the full 5 lb whey protein tub (scanned GSO mesh Twinlab_100_Whey_Protein_Fuel_Cookies_and_Cream) at least 60 mm off the bench and hold it there, upright within 15 deg, for 1.0 s; then set it down upright (within 5 deg) with its axis within 20 mm of (0.000, 0.130) m, the centre of a 200 mm mark drawn on the bench, and leave it there untouched for 0.5 s. It must never tilt more than 15 deg or fall while off the bench. The tub stands within +/-3 mm of XY = (0, 0). Its smooth printed body is 158 mm in diameter up to Z = 195 mm, then a shoulder tapers to a 128 mm PP screw lid (Z = 230-262 mm, sealed and screwed fully tight) whose moulded rib stands under 0.5 mm proud. It weighs 2.3-2.7 kg (hidden); the label friction is 0.30-0.45 and the lid's friction against silicone 0.60-0.90 (hidden). An L-size RTM-QC2 tool dock on a 120 mm bench pedestal (bay at (-0.165, 0.000) m) holds two quick-change cartridges carrying printed body-wrap V-jaws, and a 20 x 20 x 64 mm datum pin stands at (-0.090, -0.245) m; if a cartridge is taken from the dock it must be mounted (rtm.quickchange.verify_qc_mounted held 0.2 s) and parked again (verify_qc_unmounted held 0.5 s, no robot contact). The gripper opens to 85 mm and is rated for 50 N of sustained push/pull and 5 N m of sustained wrist torque."
+    },
+    {
+      "task_id": "D10_physxnet_spigot_wheel_turn",
+      "file": "D10_physxnet_spigot_wheel_turn.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Open the stiff 1/2-inch bottom-inlet quarter-turn utility hose-bib water spigot valve (PhysXNet 1538, native scale; flat rotary paddle handle) mounted inside a Sioux Chief 696 Series Compact OxBox ONE wall outlet box (models 696-G2403XF / 696-2403MF, 101.6 x 139.7 x 88.9 mm rough-in cavity plus optional 696-EX +0.50 in frame extension in a solid painted 2x4 drywall wall; 696-1F snap-in finish trim frame with 92.0 x 129.3 mm clear aperture, across four discrete residential recess configurations (46.4 / 49.6 / 59.1 / 62.3 mm ahead of the switch nose)) by turning its rotary paddle switch >= 90 deg clockwise when viewed from the front (about stem axis (0, -1, 0), mechanical quarter-turn stop at 92 deg) and leaving it open. The nominal stem pivot sits at (0.040, 0.095, 0.120) m (box placement varies within +/-2 mm in XY); the 9.45 mm thick flat-sided upper switch paddle extends 51.6 mm above the stem axis, with a fixed downward anti-rotation fin below the axis. Breakaway torque (2.0-2.8 N m, decaying 30% over the first 20 deg), handle friction (0.30-0.50), and discrete Sioux Chief 696 install recess configuration (46.4 / 49.6 / 59.1 / 62.3 mm) are hidden. An RTM-QC2 benchtop tool dock at (-0.165, -0.095) m holds two quick-change cartridges carrying printed PETG extended spigot-spanner jaws, and a 20 x 20 x 64 mm benchtop datum pin stands at (-0.100, -0.155) m for robot-to-bench frame registration. Success (evaluated symmetrically across all bare and tool runs; collision-only trim with zero artificial trim force threshold): the spigot switch is turned >= 90 deg and remains continuously contact-free at >= 90 deg for >= 0.50 s after release (remaining >= 90 deg at episode end), and if a cartridge is taken from the dock it must pass 5-factor mount (verify_qc_mounted held 0.2 s), remain seated during the turn, and pass 5-factor unmount (verify_qc_unmounted held 0.5 s, zero robot contact), while staying within the uniform Robotiq 2F-85 Sec. 5.2.4 flange torque limits (|Mx|, |My| <= 5.0 N m, |Mz| <= 3.0 N m)."
+    },
+    {
+      "task_id": "D11_physxnet_spray_bottle_unscrew",
+      "file": "D11_physxnet_spray_bottle_unscrew.json",
+      "architecture_class": "scene_fixture",
+      "mounts_used": [
+        "world"
+      ],
+      "total_parts": 9,
+      "total_mass_g": 324.92,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Unscrew the 43-400 trigger-sprayer head of a filled HDPE cleaning spray bottle (PhysXNet 3410) standing free on a brushed 304 stainless-steel chemical refill workplate: turn the sprayer head at least 120 deg counter-clockwise relative to the bottle body and leave the bottle upright. The bottle stands on its 75.2 mm circular foot (35.6 mm flat contact radius) near XY = (0.030, -0.140) m (within +/-3 mm); its smooth cylindrical barrel is 96.1 mm across (+/-3 %, straight between 15 and 90 mm above the plate) and tapers to a 43-400 neck. The polypropylene trigger sprayer has a 45.0 mm screw collar (z = 137-167 mm) and a 21.1 mm wide x 113.0 mm long trigger nozzle shroud (z = 197-222 mm) oriented along Y. The filled bottle weighs 0.56-0.81 kg (hidden); the 43-400 closure seal breaks loose at 1.30-2.20 N m unloaded (hidden) plus annular sealing-land axial-load friction (+0.00574 N m/N of downward press) and then turns at 0.22 N m (plus sealing-land load friction) once slipped 5 deg, lifting helically at 4.23 mm/rev (6 TPI); the HDPE foot grips the brushed stainless-steel workplate with friction 0.15-0.30 (hidden). Once the seal breaks, tipping the bottle past 45 deg spills the cleaning solution."
+    },
+    {
+      "task_id": "D12_gso_tablet_bezel_lift",
+      "file": "D12_gso_tablet_bezel_lift.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Pick up the 7-inch touchscreen tablet (scanned GSO mesh HP_1800_Tablet_8GB_7, 193.4 x 125.8 x 13.2 mm [~3.6-9.8 mm wider and ~2.5 mm thicker than nominal HP 7 1800 / HP Slate 7 2800 bare-body specs of 192.6 x 122.2 x 10.7 mm to 197 x 116 x 10.7 mm due to photogrammetry hull padding; reach barrier holds at either width since 116-125.8 mm >> 84.8 mm stroke], mass 0.320-0.380 kg hidden) lying flat screen-up on the rimless 240 x 170 x 2.0 mm start ESD assembly mat at (+0.085, -0.055) m (within +/-4 mm and +/-4 deg yaw), lift it at least 60 mm off the mat while keeping it level (tilt <= 15 deg) for >= 1.0 s, and place it flat (tilt <= 5 deg, center within 20 mm, all four corners inside the mat) onto the rimless 240 x 170 x 2.0 mm target ESD inspection mat at (+0.085, +0.165) m so it remains continuously stationary and untouched for >= 0.50 s through completion. Measured scanned bezel cross-section (|X| < 20 mm): |Y| = 53.1 mm at Z = 1-2 mm, rounded lower bevel expanding to 60.6 mm across Z = 2-6 mm (~58-62 deg from vertical), widest equator |Y| = 62.6-62.7 mm at Z = 7-9 mm, upper bezel tapering to 59.2 mm at Z = 11-12 mm around the 13.2 mm top glass display. Handle only by the outer ABS perimeter bezel: never contact the active central top glass touchscreen (> 0.5 N inside |x| < 80 mm, |y| < 48 mm, z_local > 11.2 mm), never drop or tilt > 15 deg while airborne, never move the tablet outside the grounded 240 x 390 mm ESD transfer footprint spanning the start and target mats (X in [-0.035, +0.205] m, Y in [-0.140, +0.250] m; no reachable bench edge exists inside this ESD corridor, so sliding to a table cliff to pinch the 13.2 mm thickness is excluded and exiting triggers OFF_ESD_BENCH), and never collide the tablet into the RTM-QC2 tool dock, datum pin, or robot base pedestal (> 0.5 N). Both ESD mats are flat rimless 2.0 mm nitrile pads (ABS-on-ESD-mat friction 0.40-0.65 assumed, hidden); dry ABS housing friction is 0.45 (giving 0.70 against bare 2F-85 silicone pads in rtm/robot.py, and 0.65-0.90 assumed hidden against cast SILICONE30A bezel liners). Tooling hardware: permanent M3 PETG receiver shoes (`rtm/tasks/parts/qc_receiver_shoe.py`) on left_pad & right_pad plus a 1-bay benchtop RTM-QC2 dock at (-0.165, 0.000) m (2 passive cradle guide slides) holding two free cartridges (2 passive spring-preloaded pawl slides per bay) carrying 3D-printable PETG bezel-spanning outreach jaws (`rtm/tasks/parts/d12_qc2_tablet_jaw.py`, 12.48 g sim / 20.59 g solid PETG each, 2x M3 countersunk screws, 45-deg root gussets, PRINT_READY 0.0% overhang) with bonded 2.0 mm cast SILICONE30A bezel liners (`rtm/tasks/parts/d12_qc2_tablet_liner.py`, 0.99 g each, PRINT_READY 0.0% overhang; total cartridge ~74.5 g sim / 82.6 g solid < 120 g; 32-deg, 2.5 mm lower catch lip provides partial under-bevel support alongside silicone friction, not full form closure). A 20 x 20 x 64 mm datum calibration pin stands at (-0.100, -0.150) m. If cartridges are taken from the dock they must be mounted (5-factor verify_qc_mounted held >= 0.2 s) during the lift and parked again at completion (5-factor verify_qc_unmounted held >= 0.5 s, zero robot contact)."
+    },
+    {
+      "task_id": "D13_physxnet_canister_uncap",
+      "file": "D13_physxnet_canister_uncap.json",
+      "architecture_class": "scene_fixture",
+      "mounts_used": [
+        "world"
+      ],
+      "total_parts": 26,
+      "total_mass_g": 2085.89,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": false,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Fully uncap a tight 45 mm UN/ADR screw closure on a free-standing 2 L brushed-tinplate F-style workshop canister (PhysXNet 3787) resting on a brushed 304 stainless-steel bench workplate: turn the cap at least 360 deg counter-clockwise to disengage the 6-TPI threads, remove the cap off the threaded metallic neck (set aside >= 65 mm radially on the bench or held >= 35 mm above the neck, persistent after release), park any bench tool back on its stand, and retract the arm clear (>= 90 mm above the canister) while keeping the canister upright (<= 15 deg end tilt, never > 45 deg at any step including transfer) and within Robotiq 2F-85 per-axis fingertip-base and per-pad limits (|Fx|,|Fy|,|Fz| <= 50 N, |Mx|,|My| <= 5.0 N m, |Mz| <= 3.0 N m; Robotiq 2F-85 Instruction Manual 2021-06-23, Sec. 5.2.4 Moment and Force Limits Table / Fig. 5-14 & 5-15, p. 130). The canister starts near XY = (0.040, -0.155) m (+/-4 mm, yaw +/-4 deg, overall scale +/-3 %), has an 83.2 x 129.6 mm base footprint, 250.0 mm total height, and a 45.2 mm OD circular plastic cap centered at (+2.5, -0.6) mm in body frame. Filled mass is 1.27-1.77 kg (hidden); tinplate-on-steel base friction is 0.16-0.45 (hidden); breakaway torque is 3.85-6.60 N m (hidden), ramping over 4-8 deg to 0.30 N m running torque while rising helically at 4.23 mm/rev until threads disengage at 360 deg."
+    },
+    {
+      "task_id": "D15_gso_bundt_pan_transfer",
+      "file": "D15_gso_bundt_pan_transfer.json",
+      "architecture_class": "scene_fixture",
+      "mounts_used": [
+        "world"
+      ],
+      "total_parts": 6,
+      "total_mass_g": 352.71,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Unmold a freshly baked continuous 12-flute golden Bundt cake (0.615 kg, 65.0 mm tall) resting on a ceramic cake serving platter by lifting the hot inverted Nordic Ware Original Bundt Pan (266.6 mm rolled rim OD, 100.0 mm tall, 0.703 kg cast aluminum) straight up (>= 90 mm, carry tilt <= 15 deg) without disturbing the cake (<= 8 mm XY shift, <= 6 deg tilt, <= 2.0 N pan-cake contact), carrying the hot empty pan +360 mm along +Y, and setting it gently (E_td <= 0.05 J) onto a movable elevated heat-safe countertop metal trivet (0.420 kg, deck top z = 35 mm, trivet shift <= 25 mm), within Robotiq 2F-85 Sec. 5.2.4 fingertip-base load limits (|F| <= 50 N, |Mx|,|My| <= 5.0 N m, |Mz| <= 3.0 N m)."
+    },
+    {
+      "task_id": "D16_gso_boardgame_box_lift",
+      "file": "D16_gso_boardgame_box_lift.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Pick up the flat rectangular board-game box (scanned GSO mesh Winning_Moves_1180_Aggravation_Board_Game, 481.0 x 247.6 x 46.8 mm laid flat on its broad face with zero handles, zero ribbons, zero overhanging lips, and zero under-clearance; mass 0.600-0.760 kg hidden, bracketing Winning Moves #1180 retail specs) resting on the rimless 530 x 290 x 2.0 mm start packing mat at (+0.180, -0.175) m (within +/-5 mm and +/-4 deg yaw), lift it at least 70 mm off the mat while keeping it level (tilt <= 15 deg so internal game pieces do not shift) for >= 1.0 s, and place it flat (tilt <= 5 deg, center within 20 mm, all four corners inside the mat) onto the rimless 530 x 290 x 2.0 mm target packing mat at (+0.180, +0.175) m so it remains continuously stationary and untouched for >= 0.50 s through completion. Never drop or tilt > 15 deg while airborne, never move the box outside the grounded 530 x 640 mm packing workstation corridor spanning the start and target mats (X in [-0.085, +0.445] m, Y in [-0.320, +0.320] m; no reachable bench edge exists inside this corridor, so dragging to a table cliff to pinch the 46.8 mm height is excluded and exiting triggers OFF_PACKING_ZONE), and never collide the box into the RTM-QC2 tool dock, datum pin, or robot base pedestal (> 0.5 N). Both mats are flat rimless 2.0 mm nitrile rubber pads (paperboard-on-mat friction 0.45-0.70, hidden); dry coated paperboard box friction is 0.42 (giving 0.70 against bare 2F-85 silicone pads in rtm/robot.py, and 0.80-1.05 hidden against cast SILICONE30A grip liners). Tooling hardware: permanent M3 PETG receiver shoes (`rtm/tasks/parts/qc_receiver_shoe.py`) on left_pad & right_pad plus an elevated L-size 1-bay benchtop RTM-QC2 dock at (-0.185, 0.000) m (Z_rest = 75.0 mm, 2 passive cradle guide slides with outboard beam saddles) holding two free cartridges (2 passive spring-preloaded pawl slides) carrying 3D-printable PETG wide-span outreach jaws (`rtm/tasks/parts/d16_qc2_box_jaw.py`, 27.95 g sim / 46.11 g solid PETG each, 2x M3 countersunk screws, 6 mm 45-deg root gussets, PRINT_READY 0.0% overhang) with bonded 2.0 mm cast SILICONE30A grip liners (`rtm/tasks/parts/d16_qc2_box_liner.py`, 1.25 g each, 30 x 20 mm patch, PRINT_READY 0.0% overhang; total cartridge ~84.2 g sim / ~102.4 g solid < 120 g). A 20 x 20 x 64 mm datum calibration pin stands at (-0.140, -0.240) m. If cartridges are taken from the dock they must be mounted (5-factor verify_qc_mounted held >= 0.2 s) during the lift and parked again at completion (5-factor verify_qc_unmounted held >= 0.5 s, zero robot contact)."
+    },
+    {
+      "task_id": "D18_gso_hardware_box_stack",
+      "file": "D18_gso_hardware_box_stack.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 10,
+      "total_mass_g": 35.92,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Lift the sealed retail hardware box of an ASUS RT-AC68R Gigabit Wireless Router (scanned GSO mesh Asus_80211ac_DualBand_Gigabit_Wireless_Router_RTAC68R, visual 318.8 x 99.0 x 238.8 mm, collision hull 321.1 x 102.3 x 241.8 mm seated to top z = 242.0 mm) from where it stands near (0.115, -0.140) m (within +/-4 mm and +/-3 deg), raise it at least 55 mm above a second FREE flat retail router carton (base_box, 321.2 x 242.7 x 101.7 mm, free <freejoint>, 1.35-1.65 kg resting at (0.115, 0.140) m within +/-4 mm and +/-3 deg) so lift >= 156.7 mm above the bench, hold it upright (within 15 deg) for 1.0 s, then transfer it 280 mm along +Y and stack it gently upright (within 5 deg) on top of the free lower carton (centered within 25 mm of base_box, zero bench support, untouched 0.5 s) without sliding base_box by more than 20 mm or tilting it past 5 deg. Each boxed router weighs 1.35-1.65 kg (hidden); printed carton grips silicone at 0.74-0.84, carton-on-carton at 0.35-0.55, and slides on the bench at 0.25-0.45 (hidden). A benchtop RTM-QC2 tool dock at (-0.165, 0.000) m holds two quick-change cartridges fitted with articulated +/-6 deg self-aligning CF-Nylon yaw-rocker jaws and cast SILICONE30A liners, and a datum pin stands at (-0.180, -0.185) m; any cartridge removed from the dock must be verified mounted (0.2 s) and parked again (0.5 s, zero robot contact). The Robotiq 2F-85 opens to 85 mm and is rated for 50 N sustained push/pull, 5.0 N m about fingertip x/y axes, and 3.0 N m about z."
+    },
+    {
+      "task_id": "D19_gso_tea_kcup_box_transfer",
+      "file": "D19_gso_tea_kcup_box_transfer.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Pick a sealed 16-count Keurig K-Cup jasmine green tea carton (152.0 x 101.5 x 149.5 mm, 0.185-0.225 kg) off the flat coffee-bar intake mat, lift it >= 60 mm level (<= 15 deg tilt) for >= 1.0 s without denting the paperboard walls (<= 35.0 N/jaw single-wall load), carry it +260 mm onto the 55 mm elevated walnut-and-steel coffee-bar pantry shelf (center error <= 20 mm, seated tilt <= 5 deg, un-latched stationary dwell >= 0.50 s), and return any quick-change tooling to the benchtop RTM-QC2 dock. Every face-to-face dimension of the carton (>= 101.5 mm) exceeds the bare Robotiq 2F-85 84.8 mm stroke."
+    },
+    {
+      "task_id": "D20_gso_foobler_sphere_transfer",
+      "file": "D20_gso_foobler_sphere_transfer.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Lift the smooth 154 mm spherical Foobler puzzle-feeder ball (scanned GSO mesh Toys_R_Us_Treat_Dispenser_Smart_Puzzle_Foobler, 0.65-0.85 kg hidden, HDPE shell friction 0.35-0.55 hidden) at least 60 mm above its shallow rubberized start ring near XY = (0.040, -0.075) m (+/-4 mm hidden offset, random yaw) and hold it cleanly airborne for 1.0 s without dropping it; then carry it 220 mm along +Y and deposit it stably inside the padded target ring atop a 60 mm raised bench pedestal at XY = (0.040, 0.145) m (seated centre z = 141.0 mm, within 22 mm horizontally, untouched for 0.5 s). An elevated L-size RTM-QC2 dock bay at (-0.165, 0.000) m holds two quick-change cartridges carrying printed CF-Nylon conforming spherical-segment cradle jaws with bonded SILICONE30A liners, and a 30 x 30 x 64 mm datum pin stands at (-0.085, -0.225) m; if a cartridge is taken from the dock it must be mounted (verify_qc_mounted held 0.2 s) and parked again (verify_qc_unmounted held 0.5 s, no robot contact). The Robotiq 2F-85 opens to 85 mm and is rated for <= 50 N sustained per-axis force and <= 5.0 N m Mx/My, <= 3.0 N m Mz sustained wrist torque."
+    },
+    {
+      "task_id": "D21_bolt_reorient_fasten",
+      "file": "D21_bolt_reorient_fasten.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "A real-scale ISO 4017:2022 Table 1 M10x35 steel hex bolt (s = 16.0 mm across flats, e = 18.48 mm across corners, k = 6.4 mm head height, Ø10.0 x 35.0 mm shank, ISO 261 pitch P = 1.50 mm, mass 28.5-31.5 g hidden) starts lying flat (horizontal) on a 2.0 mm elastomer intake mat at (0.115, -0.115) m with hidden XY (+/-4 mm) and yaw (+/-8 deg) perturbation. Pick the flat bolt, reorient it upright, insert its shank into the chamfered Ø10.5 mm M10x1.5 threaded bore inside a DIN 974-2:1991-05 Table 1 Series 2 counterbore shroud (d1 = Ø33.0 mm H13 x 20.0 mm deep, deck at Z_SEAT = 55.0 mm, rim at 75.0 mm) at (0.125, 0.095) m, and perform a full 2-turn helical run-down (>= 720 deg CW, 3.0 mm descent from Z = 58.0 mm flush onto Z_SEAT = 55.0 mm, seating torque >= 1.50 N m) against ISO 2320:2015 Table 9 M10 Class 8 prevailing torque (0.90-1.40 N m hidden) and stiff implicit thread-flank support while obeying Robotiq 2F-85 datasheet §5.2.4 wrist limits (|Mx|,|My| <= 5.0 N m, |Mz| <= 3.0 N m), then release for >= 0.5 s untouched dwell and return any benchtop RTM-QC2 cartridges to (-0.165, 0.000) m. Bare 2F-85 fails honestly across all 6 strategies: (1) open pads at 16 mm hex gap span 34.0 x 22.0 mm (Ø40.4 mm diagonal > Ø33.0 mm DIN 974-2 shroud); (2) closed fingertips (Ø27.68 mm < Ø33.0 mm) press-and-twist on the hex top (r_eff = 5.33 mm, mu <= 0.42) need F_ax >= 1.40 / (0.42 * 0.00533) = 625 N (>= 960 N with thread-flank friction), whereas 235 N yields <= 0.53 N m << 0.90-1.40 N m; (3) single-finger corner nudge (r = 9.24 mm, L_wrist = 0.145 m) needs F_lat = 97.4-151.5 N -> Mxy = 14.1-22.0 N m >> 5.0 N m limit (capping Mxy <= 5.0 N m limits T <= 0.32 N m). Native RTM-QC2 monolithic dual-chamber stepped CF_NYLON hex socket jaws (`d21_qc2_hex_jaw.py` + `d21_qc2_hex_liner.py` TPU95A, Ø24.4/26.0 mm closed, Ø27.8/30.4 mm open < Ø33.0 mm DIN 974-2) reorient passively by gravity and drive flush to Z_SEAT = 55.0 mm as a balanced pure couple (Mxy ~ 0)."
+    },
+    {
+      "task_id": "F01_card_deck_deal",
+      "file": "F01_card_deck_deal.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Deal exactly one top playing card (`card_9`, crimson back) from a 10-card USPCC/ANSI poker deck (88.9 x 63.5 mm, ~0.30 mm caliper, ~1.80 g each) seated in a commercial-profile tabletop dealing tray at (-0.045, -0.025) m on a green casino-baize felt mat (Z_top = 0.0020 m). Slide `card_9` forward along +X onto the marked deal zone (center X >= +120 mm from deck center, |Y - DECK_Y| <= 55 mm, flat within 5 deg, settled and untouched for >= 0.30 s) while keeping all nine remaining cards (`card_0`..`card_8`) flat and undisturbed inside the deck footprint (<= 8.0 mm XY displacement, zero double-deals). An asymmetric benchtop RTM-QC2 tool bay sits at (-0.165, +0.115) m with a benchtop datum pin at (-0.120, -0.145) m; any mounted cartridges must be returned cleanly to the dock before episode end."
+    },
+    {
+      "task_id": "F02_card_separate_insert",
+      "file": "F02_card_separate_insert.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Separate EXACTLY ONE rigid ISO/IEC 7810:2019 ID-1 PVC card (85.60 x 53.98 x 0.68-0.84 mm, 4.8-5.4 g) from a flat 5-card stack resting on the rimless 210 x 160 x 2.0 mm grounded ESD bench mat at (-0.015, 0.000) m (stack pose within +/-10 mm XY and +/-10 deg yaw), lift and orient it cleanly with zero multi-card picks (max 1 card lifted > 8 mm at any time) and zero in-plane edge-buckling overload (<= P_cr(t) = 22.8-43.0 N Euler limit across the 53.98 mm card span), and insert it >= 60.0 mm through the narrow horizontal 2.0-2.4 mm slot (56.4 mm wide CR80 throat, 1.0 mm x 45 deg upper/lower bezel chamfers, 2.0 mm x 45 deg side chamfers, centerline Z = 0.065 m, front bezel at X = +0.095 m) of the desktop card-deposit terminal so it remains stationary and completely untouched (0.0 N robot/tool contact) for >= 0.50 s while all 4 remaining cards stay undisturbed on the ESD mat (<= 8.0 mm XY drift, <= 2.5 mm Z drift, <= 5.0 deg tilt). Zero card drops (vz < -0.65 m/s while airborne) and zero card collisions (> 0.50 N) into the RTM-QC2 dock, datum pin, or robot base pedestal. Tooling hardware: permanent M3 PETG receiver shoes (`rtm/tasks/parts/qc_receiver_shoe.py`) bolted to left_pad & right_pad plus a 1-bay benchtop RTM-QC2 dock at (-0.215, 0.000) m holding two free cartridges (zero welds, model.neq == 3), each carrying a 3D-printable CF_NYLON jaw (`f02_qc2_card_jaw.py`, 5.03 cm^3), twin mechanically retained PTFE 1.10 mm single-card step-pocket guides (`f02_qc2_card_pocket.py`, integral sliding dovetail + rear M2 lock screw at X = +/-6.75 mm -> 19.0 mm anti-pitch wheelbase), and a central cast SILICONE30A singulating bottom wiper (`f02_qc2_card_wiper.py`, X = 0.0 mm, inner face recessed 0.05 mm behind PTFE datum walls), plus a datum calibration pin at (-0.185, -0.185) m."
+    },
+    {
+      "task_id": "G03_real_mesh_workcell_gallery",
+      "file": "G03_real_mesh_workcell_gallery.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Orchestrate a coherent -80 C biobank cold-chain wet-lab benchtop workcell with an articulated SimScale 2-drawer lab supply cabinet and a native 2-bay RTM-QC2 passive quick-change Tool Gallery (ZERO weld cheats, model.neq == 3): (A) Mount Bay 0 machined ALUMINUM_6061 wide-span cryo-box cradle (36.5 g/pad) with bonded SILICONE30A liners (0.41 g/pad) to lift a closed 130.0 x 133.1 mm SimReady lab_cryo_box (0.42-0.58 kg) cleanly over the 34.0 mm containment rim of an insulated dry-ice transport tray (+170 mm, tilt <=10 deg, lid closed, 0.00 N tool-to-lid contact), then unmount Bay 0 cleanly; (B) Mount Bay 1 CNC stainless STEEL slim diagonal-entry interstitial cryovial forceps (14.03 g/pad, 77.8 MPa at 20 N -> SF_y = 2.63x) with bonded EPDM_RUBBER conformal V-liners (0.05 g/pad) to slip down the 6.18 mm 45-deg diagonal interstitial shafts of an open 9x9 free-body SimReady lab_cryo_box rack (0.173 kg in an SBS-style anodized positioning nest), extract the center 12.20 mm amber-cap target cryovial straight up (z >=85 mm) without disturbing any of the 8 surrounding blue-cap cryovials (sampled every 1 kHz step: xy <=5 mm, z <=6 mm, tilt <=15 deg), seat it upright into a CNC anodized aluminum dry-bath block with a round 12.80 mm bore (xy <=2.5 mm, z <=7.0 mm), and park Bay 1 back in dock."
+    },
+    {
+      "task_id": "G04_server_maintenance_gallery",
+      "file": "G04_server_maintenance_gallery.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Complete a 3-station mixed electrical & hardware maintenance bench mission inside one workcell equipped with a 3-module CNC 6061-T6 benchtop tool cabinet (2 active RTM-QC2 quick-change bays plus a central 2-drawer chest with a high-contrast light-gray ESD spare-fuse catch tray): (A) extract the target 0.74x uniformly scaled ATO-derived compact blade fuse (14.13 x 3.77 x 1.87 mm hybrid head scaled from the Rigyd SimReady 19.1 x 5.1 mm ATO fuse box -- not a true 10.9 mm SAE J2077 MINI fuse -- with 6-11 N hidden blade-terminal friction, 8.93 mm row pitch, 5.15 mm row gap, 4.56 mm column gap) >= 14.0 mm straight up without disturbing live neighbours (<= 5.0 N horizontal load per ISO 8820-3:2015 Table 5 F3, <= 0.30 mm lift, <= 35 N box load) and deposit it resting untouched (>= 0.30 s) inside the center-chest light-gray ESD catch tray (X in [-36, +32] mm, |Y| <= 18 mm, Z >= 60 mm in chest frame); (B) break free the bulkhead-mounted 20.1 mm M12x1 circular aviator coupling nut (Z = 41.0-52.4 mm, knurl band Z = 42.0-49.0 mm above a 3.0 mm aluminum bulkhead plate at Z = 36.7 mm and beneath the stationary 19.34 mm molded plug body at Z = 53.0-61.0 mm; 0.90-1.80 N m hidden seized breakaway torque per IEC 61076-2-101 0.60 N m x 1.5x-3.0x multiplier, stock silicone pad friction 0.65-0.90, TPU95A liner friction 0.60-0.90) >= 90 deg CCW and hold >= 0.30 s, where Roark ring deflection beyond the 26 um ISO 965-1 6H/6g thread allowance physically adds simulated wedge thread binding to dof_frictionloss (sourced limits: <= 50 MPa / 475 N PBT ring yield, <= 3.0 N m Robotiq 2F-85 Z-axis moment per Manual Section 5.2.4 'Moment and Force Limits' Table, <= 5 deg lock-nut/gland rotation; plug-body and lateral side loads are logged diagnostically only); (C) insert the QSFP28 transceiver module bare into its flush-faceplate line-card cage under hidden guide-rail residual error (+/-3.0 mm lateral, +/-2.5 mm height, +/-3.0 deg yaw, <= 40 N SFF-8661 mating contact) and release it seated untouched for >= 0.30 s. Every episode shifts the workcell by Perturbation.delta_xy (calibration_radius_m = 0.003); any RTM-QC2 bay cartridges disturbed during the episode must be mounted properly and parked cleanly back in their cabinet dock with zero welds."
+    },
+    {
+      "task_id": "G05_tool_cabinet_workcell",
+      "file": "G05_tool_cabinet_workcell.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Orchestrate a 100% real-mesh JARVIS / Stark-Workshop two-station workcell centered around a doorless, drawerless 2-row x 3-column anodized gunmetal & brushed-aluminum open-cubby bookcase tool cabinet (with Jarvis cyan LED ceiling rails and six 90-deg rotated horizontal-entry RTM-QC2 docks facing -Y). All 6 cubbies house Scheme-A RTM-QC2 tools; two active cubbies are horizontally mounted (+Y push-IN), used on two genuine Tier-1 real-mesh workstations, and horizontally returned (+Y deep push-IN detach) with zero <weld> constraints (model.neq == 3): (1) Station A — extract the 15 A blue MINI/ATM blade fuse (`assembly_blade_fuse_box`, 0.74x SAE J2077, 6-11 N hidden extraction force, 5.15 mm row & 4.56 mm column live-neighbour gaps < 6.60 mm bare 2F-85 fingertip) using Active Cubby A (Row 0 Col 0 slim 2.8 mm CF_NYLON fuse puller) and set it untouched in the benchtop ESD tray without disturbing adjacent fuses (<= 0.30 mm lift, <= 5.0 N 10 ms-avg side load, <= 35 N housing load); (2) Station B — pick a flat-lying ISO 4017 M10x35 steel hex bolt (16.0 mm AF, 18.48 mm AC, 28.5-31.5 g hidden) off the intake mat, passively reorient it upright, insert it into a DIN 974-2 Series 2 Ø33.0 mm x 20.0 mm deep counterbore shroud (`recessed_m10_boss.stl`), and drive >= 720 deg CW (3.0 mm helical descent flush to Z_SEAT = 55.0 mm, >= 1.50 N m seating torque) against ISO 2320 prevailing torque (0.90-1.40 N m hidden) within Robotiq 2F-85 §5.2.4 wrist limits (|Mxy| <= 5.0 N m, |Mz| <= 3.0 N m) using Active Cubby B (Row 1 Col 1 Ø24.4/26.0 mm dual-chamber stepped CF_NYLON/TPU95A hex socket driver)."
+    },
+    {
+      "task_id": "I01_gso_teapot_level_transfer",
+      "file": "I01_gso_teapot_level_transfer.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 10,
+      "total_mass_g": 174.54,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Lift a filled 1:1 4K-scanned GSO glazed porcelain teapot (`Threshold_Porcelain_Teapot_White`: measured bbox 186.7 x 184.3 x 136.3 mm, belly diameter 171.0 mm across +/-Y, spout along +X, curved handle loop along -X, nominal filled mass 2.52 kg including its separate 0.180 kg gravity-seated porcelain lid with 9.0 mm recessed skirt) off the counter and place it upright onto a 22 mm raised cork tea trivet 230 mm to +X (x = +0.140 m, y = 0.0), surviving gripper release.\n- Requirement: lift >= 45 mm clear of the counter without spilling (dynamic 3D constant-volume free-surface normal R^T[a_x, a_y, g] while off support against the 1:1 1,580 mL cavity at 85% / 1,340 mL tea fill: 12.5 deg toward the +X spout inner lip at x = 117.4 mm, z = 107.6 mm; 23.0 deg toward the 43.8 mm mouth gallery rim at z = 102.8 mm), keep the separate 6-DOF porcelain lid seated (<= 10 mm max disp, <= 15 deg tilt during transit; <= 4 mm / 8 deg settled), and settle upright on the trivet (tilt <= 8 deg, xy <= 35 mm, zero gripper contact after release).\n- Limits: avoid hard-drop impact > 60 N onto the rigid counter, thin-wall porcelain body flexure > 150 N (solid handle bar limit 450 N), and stay within Robotiq 2F-85 50 N / 5.0 N m wrist rating."
+    },
+    {
+      "task_id": "I02_gso_pitcher_level_carry",
+      "file": "I02_gso_pitcher_level_carry.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 4,
+      "total_mass_g": 131.14,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Carry the full porcelain water pitcher (GSO Threshold_Porcelain_Pitcher_White at 0.88 scale matching the 72 fl oz / 2.13 L product capacity: 210 x 149 x 245 mm, 1.17-1.43 kg shell + 1.94-2.13 L water = 3.11-3.56 kg filled, hidden) from where it stands on the counter (body axis within +/-3 mm of XY = (0.000, -0.100) m) into the free walnut serving tray at XY = (0.000, 0.100) m (0.80-1.20 kg, counter friction 0.45, 6 mm floor, 26 mm perimeter lip). Lift it at least 30 mm to clear the tray rim without knocking or tipping the tray, keep its 3D free-surface tilt (body tilt combined vectorially with horizontal acceleration) below the pitcher's directional constant-volume spill profile for the drawn fill (7.7 deg toward the 225 mm side rim / 17.1 deg toward the 240 mm spout at 2.13 L, widening to 34-40 deg at 1.94 L), set it down gently onto the tray floor (within 5 mm before release, landing speed <= 0.15 m/s), and leave it standing upright (tilt <= 3 deg) within 15 mm of the tray centre with nothing touching it. Nothing may touch inside the mouth (drinking water). The body is 149 mm across, the neck narrows to 89.4 mm OD at z = 196-208 mm (> 85 mm 2F-85 stroke) and flares to 103 mm OD at the rim; the spout points -X (240-245 mm) and the handle loop +X (outer bar 128-135 mm from the body axis)."
+    },
+    {
+      "task_id": "I04_physxnet_thermos_uncap",
+      "file": "I04_physxnet_thermos_uncap.json",
+      "architecture_class": "scene_fixture",
+      "mounts_used": [
+        "world"
+      ],
+      "total_parts": 34,
+      "total_mass_g": 1511.67,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Uncap a filled brushed-304-stainless vacuum thermos flask (PhysXNet 3955) standing free on the workbench: break the thermal-vacuum seal and turn the screw lid at least 90 deg counter-clockwise relative to the flask body, leaving the flask upright without spilling or crushing the lid. The flask stands near XY = (-0.090, 0.030) m (+/-6 mm, any yaw, +/-1.5 % scale); its brushed 304 stainless cylinder is 125.0 mm across and 227.8 mm tall, its blue polypropylene screw lid skirt is 106.6 mm across (7.4 mm exposed skirt height, flat top deck at 235.2 mm), and a 28.5 mm central stainless spout/knob rises to 252.2 mm. The filled flask weighs 1.55-1.95 kg (hidden); its lid breaks free at 2.80-3.80 N m (hidden) plus 0.005 N m/N net annular face-seal axial coupling (accounting for simultaneous thread-flank unloading under downward top load), dropping to 0.30 N m + 0.008 N m/N running thread friction once unseated 5 deg; its brushed stainless base grips the benchtop with friction 0.20-0.30 (hidden). Sustained external wrist loads are enforced per axis against Robotiq 2F-85 & 2F-140 Instruction Manual (2021-06-23) Sec. 5.2.4 Moment and Force Limits (p. 130: |Fx|, |Fy|, |Fz| <= 50 N, |Mx|, |My| <= 5.0 N m, |Mz| <= 3.0 N m), and sustained radial load on the polypropylene lid skirt must stay <= 400 N."
+    },
+    {
+      "task_id": "L03_physxnet_thin_cup_serve",
+      "file": "L03_physxnet_thin_cup_serve.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 14,
+      "total_mass_g": 168.72,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Serve the filled 324 mL iced drink (0.340 kg nominal) in a compliant 0.35 mm clear PET cup onto the cork coaster 230 mm away. Lift the base at least 50 mm clear of the table and release the cup upright, fully seated on the coaster. Per-region loads above 4.6 N on the compliant sidewall (14.0 N on the formed foot, 11.0 N on the rolled lip) over 20 ms — or above 1.5x those limits over 5 ms — score as buckling. The geometric spill angle is about 32.5 degrees. Seat the cup at less than 0.313 m/s."
+    },
+    {
+      "task_id": "L05_simready_paper_cup_carry",
+      "file": "L05_simready_paper_cup_carry.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 6,
+      "total_mass_g": 174.74,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "A filled 20-24 oz commercial single-wall double-PE paper cold cup with external condensation (0.55-0.72 kg, shared Ø98 mm rolled lip, 92 mm neck OD, 140-160 mm tall, wet double-PE vs elastomer mu = 0.20-0.45) stands upright at (-0.090, -0.020). Lift it at least 52 mm clear of the counter, carry it 200 mm along +X upright without spilling (tilt <= 7.4 deg, dynamic slosh <= 7.4 deg) or touching inside the open drinking mouth, and seat it gently (<= 0.24 m/s) inside the 35 mm counter-mounted recessed cup well at (0.110, -0.020) within 12 mm, then release. Do not exceed 9.0 N n=2 wall ovalization (20 ms avg, z >= 22 mm), 14.0 N half-cup lateral load (z >= 22 mm), or 36.0 N bottom-chime load (z < 22 mm). Note: the bare-vs-tool robustness gap holds specifically for condensation-wet cold cups (on dry PE cups, bare grasping reaches 70-75%)."
+    },
+    {
+      "task_id": "M02_gso_frypan_lift",
+      "file": "M02_gso_frypan_lift.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 6,
+      "total_mass_g": 174.9,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Lift the filled 8-inch skillet (`frying_pan`, real-scanned GSO mesh Chefmate_8_Frypan, length 355.8 mm, pan OD 204.3 mm, nominal filled mass 1.57 kg = 1.00 kg skillet + 0.57 kg / 527 mL stew fill, CoM at local x = -63.9 mm) from nominal XY = (-0.015, -0.115) m, carry it level 245 mm onto the raised induction cooktop (`induction_cooktop`, SimScale induction_cooktop_000000 at 0.70x scale, burner deck z = 36.3 mm) at XY = (-0.068, +0.130) m, and release cleanly onto its flat pan base (>= 0.25 s settled base support). Grasping the 31 mm wide Bakelite handle (x = +60..+178 mm, center y = +6 mm, upward-sloping z = 32.4..55.0 mm) at x = +118 mm creates a 2.80 N m cantilever pitching torque about world Y. Tilting past the episode's freeboard spill angle (nominal 6.9 deg, 5.9-7.8 deg across hidden fill depth) spills hot sauce; dropping past 65 N (5 ms mean) or 0.18 m/s touchdown speed risks cracking the ceramic-glass cooktop; sustained wrist torque must stay <= 5.0 N m."
+    },
+    {
+      "task_id": "M03_physxnet_ball_valve_turn",
+      "file": "M03_physxnet_ball_valve_turn.json",
+      "architecture_class": "scene_fixture",
+      "mounts_used": [
+        "world"
+      ],
+      "total_parts": 4,
+      "total_mass_g": 414.3,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Open an aged, wet industrial DN25 (1-inch) True Union PVC shutoff ball valve plumbed on both union ends into a bench-clamped workshop plumbing manifold. Turn the handle 90 degrees counterclockwise as viewed from above (from across the inlet along +X to inline with it along +Y), return any hand tool cleanly to the workbench, and withdraw leaving the valve open (>= 1.45 rad). The vertical stem pivot sits at the camera's coarse target (97 mm above the bench). The long wing points along +X when closed and reaches 47.77 mm from the stem axis; working wing flanks sit 36.6 mm above the stem origin. All gravity-tared external gripper loads must remain within Robotiq 2F-85 Section 5.2.4 (Page 130, Fig. 5-14/5-15) per-axis ratings on every 20 ms policy step (zero transient impulse allowance): |F| <= 50 N, fingertip-base |Mx*|,|My*| <= 5.0 N m, and |Mz| <= 3.0 N m."
+    },
+    {
+      "task_id": "M04_physxnet_faucet_lever_extender",
+      "file": "M04_physxnet_faucet_lever_extender.json",
+      "architecture_class": "object_adapter",
+      "mounts_used": [
+        "object:left_handle_switch"
+      ],
+      "total_parts": 3,
+      "total_mass_g": 86.03,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Open the calcified left quarter-turn sanitary tap of the counter-mounted faucet set (PhysXNet 1407) by a quarter turn and leave it open: turn its blade lever from pointing +X to at least 80 deg toward +Y about its vertical hinge axis, which stands within +/-2 mm of XY = (-0.150, -0.020) m with the hinge plane 185 mm above the counter. The lever is a curved blade 4.5-6 mm thick reaching 64.5 mm from the axis, its top 18 mm above the hinge plane; the spout column stands 91 mm from the hinge toward -X+Y. The seized sanitary headpart breaks loose at 6.0-9.6 N m (hidden) over 0-4 deg before settling to 0.40x running torque (2.40-3.84 N m) after 8 deg. Do not overload the tap spindle or 90 deg stop above 10.0 N m (Kiwa BRL-K14008 Cl. 4.4.5.2 limit; episodes exceeding 10.0 N m fail as OVERLOAD). The Robotiq 2F-85 gripper is rated for 50 N sustained external fingertip force and Mx = My = 5 N m, Mz = 3 N m external wrist moment. Success is judged after the gripper lets go."
+    },
+    {
+      "task_id": "M05_simready_drive_lever_pry",
+      "file": "M05_simready_drive_lever_pry.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 79.67,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Free the tight aluminum ejector lever of the 2.5-inch SFF-8639 hot-swap drive carrier (SimReady server_drive_carrier) and leave it open: the lever must end at least 80 deg open from its closed stop with nothing of the robot touching it, and without damaging the lever (external contact force <= 74 N and external hinge bending moment <= 3.20 N m, 90% of the measured 2.8 x 7.3 mm mid-span cutout yield). The carrier is seated in the end bay of a 1U drive cage on the bench, its bezel facing -X (bezel front plane 3.2 mm in front of the lever's hinge axis, bezel corner 71.6 mm from the axis toward -Y); the lever's vertical hinge axis stands at the coarse target (+/-0.5 mm), its top 14.2 mm above the carrier's base (1.0 mm below the 15.2 mm bezel top). The release button has been pressed and the lever has sprung partially out by 6.0-11.0 deg (hidden, free end toward -Y, opening toward -X), leaving a 3.5-8.1 mm wedge gap between its back face and the bezel at the free end while its bottom sits 1.0 mm above the cage floor. The cam/connector breaks loose at 0.85-1.55 N m (hidden) about its hinge after 3 deg of forced travel, and its torsion spring then swings it to the 90 deg stop. The lever is a 2.8 mm thick aluminum plate (13.2 mm root, 7.3 mm mid cutout) whose free end reaches 53.81 mm from the axis. The gripper is rated for 50 N of sustained push/pull and 5 N m of sustained wrist torque. Success is judged after the gripper lets go."
+    },
+    {
+      "task_id": "M10_physxnet_clamp_lamp_actuate",
+      "file": "M10_physxnet_clamp_lamp_actuate.json",
+      "architecture_class": "scene_fixture",
+      "mounts_used": [
+        "world"
+      ],
+      "total_parts": 6,
+      "total_mass_g": 786.68,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Re-aim an overhead truss-mounted PAR-can clamp spotlight (PhysXNet 18036: pan >= 50 deg, tilt >= 22 deg, consecutive steady hold >= 0.5 s) using a bench-parked 6-part modular aluminum studio focusing pole with contoured EPDM barrel saddle without touching the glass bulb or truss."
+    },
+    {
+      "task_id": "M11_simready_ratchet_screwdriver",
+      "file": "M11_simready_ratchet_screwdriver.json",
+      "architecture_class": "scene_fixture",
+      "mounts_used": [
+        "world"
+      ],
+      "total_parts": 7,
+      "total_mass_g": 723.61,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Loosen a right-hand M10x1.5 ISO 7380-1 button-head 6 mm internal-hex machine screw seated in an ISO 2320:2015 prevailing-torque locking insert by driving the vertical SimReady multi-bit screwdriver (`assembly_bit_driver`, fitted with a C6.3 6 mm hex bit inside a 45 mm deep steel recessed guide well) at least 360 deg counter-clockwise against 6.2-8.2 N m continuous prevailing-off torque, keeping the bit seated (< 4 mm axial pull-out) and leaving nothing on the screwdriver."
+    },
+    {
+      "task_id": "S02_gso_flat_tray_scoop",
+      "file": "S02_gso_flat_tray_scoop.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "right_pad",
+        "left_pad"
+      ],
+      "total_parts": 8,
+      "total_mass_g": 80.24,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Lift the scanned 103.6 x 148.3 x 28.1 mm bare 3.5-inch internal hard drive (0.780 kg, Seagate Archive HDD ST8000AS0002) off the floor of the 700 x 620 mm rimmed ESD containment tray (20 mm perimeter lip). Carry it 240 mm along +Y onto the 8 mm raised anodized aluminum device inspection stand and seat it flat at rest (final tilt <= 5 deg). Keep vertical touchdown speed <= 0.65 m/s (assumed shock guard), and stay below the 250 N IEC 62368-1 Annex T.5 pinch guard. Resting the drive on an edge or on its top cover on the way is allowed."
+    },
+    {
+      "task_id": "S07_physxnet_drawer_retrieve",
+      "file": "S07_physxnet_drawer_retrieve.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Retrieve the creatine canister from inside the unbolted PhysXNet desktop polypropylene storage drawer and place it upright on the bench target mark without dragging (> 25 mm) or tipping (> 10 deg) the organizer or damaging the drawer/lid. Return any mounted RTM-QC2 cartridges to their dock bay."
+    },
+    {
+      "task_id": "S08_gso_keyboard_edge_lift",
+      "file": "S08_gso_keyboard_edge_lift.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Pick up the full-size 105-key wireless keyboard (scanned GSO mesh Kanex_MultiSync_Wireless_Keyboard, 441.8 x 124.3 x 23.6 mm; exact Kanex BTKEY/QWERTYX manufacturer datasheet 442 x 125 x 20 mm, mass 500 +/- 25 g [0.475-0.525 kg hidden]; 100% wireless with zero loose cable; 2 clean CoACD hulls) lying flat on the rimless 480 x 170 x 2.0 mm grounded ESD assembly mat at (+0.095, -0.145) m (within +/-4 mm and +/-3 deg yaw), lift it >= 60 mm off the mat while staying level (tilt <= 15 deg) for >= 1.0 s, and place it flat (tilt <= 5 deg, center within 20 mm, all four corners inside the platen) onto the rimless 480 x 170 x 2.0 mm target QA burn-in inspection platen at (+0.095, +0.145) m so it remains continuously stationary and untouched for >= 0.50 s through completion. Measured settled 2-hull CoACD cross-section (|X| <= 40 mm): widest front-to-rear outer chassis equator spans 125.9 mm across Z_above_mat = 7.0-11.0 mm (Y_front = -63.5 mm, Y_rear = +62.5 mm), undercutting inward along a ~43 deg front underside bevel (Y_front = -57.2 mm at Z_above_mat = 0.5 mm) and ~31 deg rear underside bevel (Y_rear = +50.4 mm at Z_above_mat = 0.5 mm); rear battery bar peaks at Z_above_mat = 24.2 mm. Handle strictly by the outer ABS perimeter chassis bezel: never exceed 0.50 N on the active chiclet keycap matrix (|x| < 214 mm, |y| < 54 mm, z_local > 9.0 mm -- ISO 9241-410:2008 Annex B.2.2.1.1 / ANSI HFES 100-2007 Sec. 6.2.2.9 preferred key actuation onset to prevent false QA keystrokes), never drop or tilt > 15 deg while airborne, never move the keyboard outside the grounded 480 x 460 mm ESD transfer corridor spanning the start mat and target QA platen (X in [-0.145, +0.335] m, Y in [-0.230, +0.230] m; exiting triggers OFF_ESD_BENCH), and never collide the keyboard into the RTM-QC2 tool dock, datum pin, or robot base pedestal (> 0.50 N). Bare Robotiq 2F-85 fails geometrically and by flat-bench statics: the 125.9 mm keyboard depth exceeds the 84.8 mm max 2F-85 stroke by +41.1 mm; on a rimless flat bench with no table edge, the 8.0 mm thick bare fingertip cannot get beneath the 6.5 mm tall underside bevels, and driving a stiff-Z fingertip into the 43 deg front undercut at mu_pad = 0.70 yields Fz_up/Fy = cot(43 + 35 deg) = 0.213, requiring Fy = 2.08*W to tip the front edge whereas sliding on the ESD mat starts at Fy <= mu_mat*W in [0.50*W, 0.75*W] (sliding 3-4x before lifting); advancing further inward trips KEYCAP_CONTACT (> 0.50 N); and a 45 deg corner chord pinch ejects horizontally because mu_pad = 0.70 < tan(45 deg) = 1.00. Tooling hardware (PETG + SILICONE30A, 78.03 g total mounted mass/pad <= 120 g/pad): permanent M3 PETG receiver shoes (`rtm/tasks/parts/qc_receiver_shoe.py`, 2.44 g/pad) on left_pad & right_pad plus a 1-bay benchtop RTM-QC2 dock at (-0.210, 0.000) m (2 passive cradle guide slides) holding two free cartridges (2 passive spring-preloaded pawl slides, zero welds, model.neq == 3), each carrying a monolithic 3D-printable PETG wide-aperture twin-tine fork (`s08_qc2_keyboard_jaw.py`, 60.0 x 46.0 x 29.5 mm, 18.47 cm^3, 14.22 g sim [60% infill] / 23.46 g solid, 7.0 mm tine wall and 1.5 mm solid PETG catch-toe backing + symmetric 45-deg ramp to Y = 25.0 mm; PRINT_READY 0.91% overhang) with two bonded 2.0 mm cast SILICONE30A catch-toe tine pads (`s08_qc2_keyboard_liner.py`, 22.0 x 7.0 x 11.0 mm, 0.44 cm^3, 0.48 g each, mounted at X = +/-18.0 mm; PRINT_READY 0.0% overhang), plus a bench datum pin at (-0.180, -0.220) m."
+    },
+    {
+      "task_id": "S09_simready_rj45_unplug",
+      "file": "S09_simready_rj45_unplug.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Unplug the latched blue Cat6 RJ45 Ethernet plug (bottom-center port `tgt`, Row 0 Col 1) from a densely populated 2x3 stacked 2U server switch bank (SimReady Rigyd `server_rj45_jack`, 16.0 mm horizontal pitch and 30.5 mm vertical row pitch with an 8.7 mm central label-pocket divider strip, matching Panduit Mini-Com `CPPL48WBLY` / `C4PPLK` and Leviton `69586-C48` 2U 48-port same-orientation modular patch panels) centered at (+0.075, +0.115) m (within +/-1.2 mm hidden mounting tolerance, Row 0 housing bottom at Z = 0.090 m, target plug centerline at Z = 0.1016 m). Extract the target plug axially along -Y by >= 22.0 mm (out of 26.5 mm prismatic travel) and leave it cleanly unplugged and untouched for >= 0.50 s through completion. All 6 ports have live articulated `plug_slide` and top-facing `latch_tab_press` joints with modelled twin housing catch ledges (`base_catchL/R`, Z_raw in [3.30, 5.50] mm, SEAT_SHIFT_Y = +2.50 mm) derived directly from the SimReady plug's locking-ear CAD geometry: pulling the protruding cable stub without depressing the 4.2 mm wide amber latch tab stalls physically against the catch ledges (< 0.3 mm travel, transmitting yank load into the jack housing), while simultaneous -10 to -12 deg depression against 3.0-5.8 N leaf-spring resistance (0.19-0.36 N m/rad over the 13.29 mm lever arm) lowers the latch tab top to 15.18 mm (1.59 mm below the 16.77 mm plug boot top; clearance crossed at -9.61 deg) so the locking ears clear the catch ledges and the plug slides out smoothly against 4.5-8.5 N hidden gold-contact withdrawal friction. Five live neighbor plugs flank the target port, leaving a 19.2 mm horizontal corridor between left/right boots (3.2 mm side gaps) and an 18.97 mm vertical gap below the upper-row boot. Physical safety rules: do not dislodge any neighbor plug (> 1.0 mm), do not depress any neighbor latch tab (> 4.0 deg), and do not exceed 30.0 N shear/catch-ledge/slide-limit load on any switch jack housing (ANSI/TIA-1096-A). Tooling hardware (`TOOL_MATERIALS`: CF_NYLON, PETG, SILICONE30A): permanent M3 PETG RTM-QC2 receiver shoes (`rtm/tasks/parts/qc_receiver_shoe.py`) on left_pad & right_pad plus a 1-bay benchtop RTM-QC2 dock at (-0.165, 0.000) m holding two free cartridges carrying 3D-printable stiffened CF_NYLON slim RJ45 extractor jaws (`rtm/tasks/parts/s09_qc2_rj45_jaw.py`, 10.0 mm blade width, 6.5 mm thick PA12-CF blade with E = 6.5 GPa -> 0.142 mm deflection at 45 N, +1.6 mm stepped depressor/hook nose, 3.13 g solid, PRINT_READY) with bonded 2.0 mm cast SILICONE30A grip liners (`rtm/tasks/parts/s09_qc2_rj45_liner.py`, 0.24 g, PRINT_READY 0.0% overhang). A 20 x 20 x 64 mm datum calibration pin stands at (-0.100, -0.150) m. If cartridges are taken from the dock they must be mounted (5-factor verify_qc_mounted held >= 0.2 s) during extraction and parked again at completion (5-factor verify_qc_unmounted held >= 0.5 s, zero robot contact)."
+    },
+    {
+      "task_id": "X01_gso_chopsticks_bowl_pick",
+      "file": "X01_gso_chopsticks_bowl_pick.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 8,
+      "total_mass_g": 39.66,
+      "printable_verdict": "CNC_OR_HYBRID",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Use a dry 2F-85 to lift a 30 mm ripe tomato morsel from the floor of a fixed, textured GSO ceramic bowl under 42 mm of hot broth. Carry the morsel clear of the rim, set it gently on the porcelain serving saucer 220 mm away, release, and leave it settled. Any robot collision geometry immersed for 3 ms fails hygiene. Utensils may enter the broth. A contact region over 6.5 N for 20 ms bruises the morsel. Set it down within 3 mm of the saucer floor before opening and avoid impact loads over 6.5 N for 3 ms."
+    },
+    {
+      "task_id": "X03_simready_spring_clamp_apply",
+      "file": "X03_simready_spring_clamp_apply.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 42.16,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Apply the extra-large nylon spring clamp (NVIDIA SimReady tools_clamp_extraLarge_a01, 153 g) to the 24 mm plywood glue-up held upright in a bench vise and leave it clamped. The clamp lies flat on the bench with its pivot near XY = (0.000, -0.200) m (within +/-5 mm, its axis within +/-5 deg of -y; the coarse target is the nominal pose): the jaws point +y and the handle tips -y. Seen from above the clamp is 77 mm across its narrowest section, 9-12 mm behind the pivot, 85 mm across 21 mm behind it, 96 mm across 30 mm behind it and 162 mm across the handle tips, 90-104 mm behind it; each handle is a C-channel (a 2.3 mm outer web with flanges along its top and bottom edges). The jaw pads swivel on pins 90 mm in front of the pivot. A torsion spring closes the jaws: its clamping force at a 75 mm opening is 153-187 N (hidden), and it holds about 23 % of that torque at the closed stop. The glue-up has its faces at x = -0.012 and +0.012 m, runs from y = -0.040 to 0.120 m with its near vertical edge at y = -0.040 m facing the clamp, and is 200 mm tall; the vise's jaws hold it from y = 0.010 m back, up to 70 mm above the bench. Pass: both jaw pads press the glue-up faces with at least 40 N each, their swivel pins at least 8 mm past the edge, the clamp off the table and untouched by the robot, for 1.0 s, and still after the robot has let go."
+    },
+    {
+      "task_id": "X04_physxnet_pruning_shears_cut",
+      "file": "X04_physxnet_pruning_shears_cut.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Actuate real PhysXNet 11074 bypass pruning shears held on a buildable horticultural benchtop rotary-pivot shear-torque test rig (lower steel hex-socket pedestal cradling the factory pivot nut + PTFE thrust ring + slim -Y-side C-bridge arm & top socket cap gripping the scanned pivot screw head + two-jaw steel branch vise, zero through-bore stud, zero brace pins) to sever a sampled 10.0-14.0 mm dormant woody shoot across the full geometric open-throat capacity of the shears. Prior to severing, a clipped PD cohesive-fiber bond with m*g gravity compensation holds the 6-DOF leaning upper shoot upright; at severing it releases permanently to zero (zero injected velocity) so gravity and blade contact pitch the severed shoot cleanly out the front mouth onto the dark bench mat completely clear of the shears, while the internal volute spring re-opens the shears. The handles open to 133.7 mm across the ergonomic swell (>> 84.8 mm 2F-85 stroke) while the shoot resists closing with diameter-derived d^2 shear torque (11.42-22.37 N m from Sun et al. 2020 Table 6 measured 415.0 N on 10 mm branches = 5.2839 MPa at r_throat = 27.50 mm) plus passive wood-on-blade kerf clamping friction. A benchtop RTM-QC2 dock holds two free cartridges (PETG, TPU95A, PTFE, STEEL: PETG socket, PTFE facings, 2x STEEL pawl slides, M3 STEEL fasteners, 14.65 g scan-derived amber PETG cradle jaw with 43.5-deg hood in Z in [-9,-5] mm, and 1.69 g zero-overlap bonded 2.00 mm charcoal TPU95A liner in Z in [-26,-9] mm); if taken, they must be mounted at severing and returned cleanly."
+    },
+    {
+      "task_id": "X06_physxnet_surgical_scissors_cut",
+      "file": "X06_physxnet_surgical_scissors_cut.json",
+      "architecture_class": "gripper_mounted",
+      "mounts_used": [
+        "left_pad",
+        "right_pad"
+      ],
+      "total_parts": 2,
+      "total_mass_g": 4.88,
+      "printable_verdict": "PRINT_READY",
+      "geometry_gate_passed": true,
+      "exec_verdict": "TRUE_SUCCESS",
+      "hard_veto_flags": [],
+      "description": "Pick up the free-lying PhysXNet 10686 stainless-steel surgical scissors (150 x 52.9 x 5.9 mm, 52 g, two 4.68 mm-thick oval 31.2 x 19.3 mm finger loops) from the 20 mm OR silicone instrument rack rail at (0.075, -0.055) m, open the blades, position them horizontally around the vertical 4-ply sterile woven surgical gauze strip clamped at (0.015, +0.085, 0.058) m, cleanly shear through the strip (hidden peak shear torque 0.30-0.52 N m across theta in [0.28, 0.05] rad), and return the scissors cleanly onto the instrument rack rail. Scissors initial pose varies within +/-2.0 mm XY and +/-2.5 deg yaw; handle ring friction varies in [0.35, 0.55]. An RTM-QC2 tool dock at (-0.165, 0.000) m holds two quick-change cartridges carrying printed contoured PETG finger-ring cradle pins (7.41 g, 3.78% overhang, PRINT_READY), and a 20 x 20 x 64 mm datum pin stands at (-0.100, -0.150) m. Success: the 4-ply gauze strip is cleanly severed (full cut work and upper gauze segment toppled >= 45 deg), the scissors rest cleanly back on the silicone instrument rack rail untouched for >= 0.25 s, and if dock cartridges are taken they must pass both verify_qc_mounted (0.2 s) and verify_qc_unmounted (0.5 s, zero contact)."
+    }
+  ]
+}
